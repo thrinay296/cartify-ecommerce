@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — Cartify</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/index.html" class="logo">Cart<span>ify</span></a>
+    <nav class="nav-links">
+      <a href="/cart.html" class="nav-link cart-link">🛒 Cart <span class="cart-badge" id="cart-count">0</span></a>
+      <span id="auth-area"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-title">Checkout</div>
+  <div id="checkout-alert"></div>
+
+  <div class="checkout-layout">
+    <form id="checkout-form">
+      <div class="panel">
+        <h3 style="margin-bottom:14px;">Shipping Address</h3>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="fullName" required>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="phone" required>
+        </div>
+        <div class="form-group">
+          <label>Address Line 1</label>
+          <input type="text" id="line1" required>
+        </div>
+        <div class="form-group">
+          <label>Address Line 2 (optional)</label>
+          <input type="text" id="line2">
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>City</label><input type="text" id="city" required></div>
+          <div class="form-group"><label>State</label><input type="text" id="state" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Postal Code</label><input type="text" id="postalCode" required></div>
+          <div class="form-group"><label>Country</label><input type="text" id="country" required value="India"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:14px;">Payment Method</h3>
+        <div class="form-group">
+          <select id="paymentMethod">
+            <option value="cod">Cash on Delivery</option>
+            <option value="card">Credit / Debit Card</option>
+            <option value="upi">UPI</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:14px;">Coupon Code</h3>
+        <div style="display:flex;gap:10px;">
+          <input type="text" id="couponCode" placeholder="Enter code (optional)" style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:6px;">
+          <button type="button" class="btn btn-outline" id="apply-coupon-btn">Apply</button>
+        </div>
+        <div id="coupon-msg" style="margin-top:8px;font-size:0.85rem;"></div>
+      </div>
+    </form>
+
+    <div class="summary-box">
+      <h3 style="margin-bottom:14px;">Order Summary</h3>
+      <div id="checkout-items"></div>
+      <div class="summary-row"><span>Subtotal</span><span id="sum-subtotal">$0.00</span></div>
+      <div class="summary-row"><span>Discount</span><span id="sum-discount">-$0.00</span></div>
+      <div class="summary-row"><span>Shipping</span><span id="sum-shipping">$0.00</span></div>
+      <div class="summary-row total"><span>Total</span><span id="sum-total">$0.00</span></div>
+      <button class="btn btn-primary btn-block mt-20" id="place-order-btn">Place Order</button>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">&copy; 2026 Cartify.</div>
+</footer>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/cart.js"></script>
+<script src="/assets/js/checkout.js"></script>
+</body>
+</html>

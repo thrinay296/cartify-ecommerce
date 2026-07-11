@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartify — Shop Everything</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/index.html" class="logo">Cart<span>ify</span></a>
+    <form class="search-bar" id="search-form">
+      <input type="search" id="search-input" placeholder="Search products...">
+      <button type="submit">Search</button>
+    </form>
+    <nav class="nav-links">
+      <a href="/cart.html" class="nav-link cart-link">
+        🛒 Cart <span class="cart-badge" id="cart-count">0</span>
+      </a>
+      <span id="auth-area"></span>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Everything you need, one cart away.</h1>
+    <p>Browse our catalog — plain HTML, CSS & JS frontend, Express + MongoDB backend.</p>
+  </div>
+</section>
+
+<main class="container">
+  <div class="shop-layout">
+    <aside class="filter-box">
+      <h3>Category</h3>
+      <div id="category-list">
+        <label><input type="radio" name="category" value="" checked> All Categories</label>
+      </div>
+
+      <h3 style="margin-top:20px;">Price</h3>
+      <input type="number" id="min-price" placeholder="Min $">
+      <input type="number" id="max-price" placeholder="Max $">
+
+      <h3>Sort by</h3>
+      <select id="sort-select">
+        <option value="">Newest</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+      </select>
+
+      <button class="btn btn-primary btn-block" id="apply-filters">Apply Filters</button>
+    </aside>
+
+    <section>
+      <div class="section-title" id="results-heading">All Products</div>
+      <div class="product-grid" id="product-grid">
+        <p class="loading">Loading products...</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    &copy; 2026 Cartify. Built with plain HTML/CSS/JS + Express + MongoDB.
+  </div>
+</footer>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/cart.js"></script>
+<script src="/assets/js/home.js"></script>
+</body>
+</html>

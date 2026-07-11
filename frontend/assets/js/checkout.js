@@ -1,0 +1,115 @@
+/**
+ * checkout.js — powers checkout.html: requires login, shows order summary
+ * from localStorage cart, applies coupon, places the order via the API.
+ */
+
+let appliedDiscount = 0;
+let appliedCouponCode = null;
+
+function renderSummary() {
+  const items = getCartItems();
+  const list = document.getElementById('checkout-items');
+
+  list.innerHTML = items.map(i => `
+    <div class="order-item-row">
+      <span>${i.name} × ${i.quantity}</span>
+      <span>$${(i.price * i.quantity).toFixed(2)}</span>
+    </div>
+  `).join('');
+
+  const subtotal = getCartSubtotal();
+  const shipping = subtotal >= 55 ? 0 : 5.99;
+  const total = Math.max(0, subtotal - appliedDiscount + shipping);
+
+  document.getElementById('sum-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+  document.getElementById('sum-discount').textContent = `-$${appliedDiscount.toFixed(2)}`;
+  document.getElementById('sum-shipping').textContent = shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`;
+  document.getElementById('sum-total').textContent = `$${total.toFixed(2)}`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  requireAuth();
+  renderAuthHeader();
+  updateCartBadge();
+
+  if (getCartItems().length === 0) {
+    document.getElementById('checkout-alert').innerHTML =
+      '<div class="alert alert-error">Your cart is empty. <a href="/index.html">Go shopping</a>.</div>';
+    document.getElementById('place-order-btn').disabled = true;
+  }
+
+  renderSummary();
+
+  document.getElementById('apply-coupon-btn').addEventListener('click', async () => {
+    const code = document.getElementById('couponCode').value.trim();
+    const msg = document.getElementById('coupon-msg');
+    if (!code) return;
+
+    try {
+      const result = await apiFetch('/coupons/validate', {
+        method: 'POST',
+        auth: true,
+        body: { code, orderTotal: getCartSubtotal() }
+      });
+      appliedDiscount = result.discountAmount;
+      appliedCouponCode = result.code;
+      msg.innerHTML = `<span style="color:var(--success);">Coupon applied: -$${appliedDiscount.toFixed(2)}</span>`;
+      renderSummary();
+    } catch (err) {
+      appliedDiscount = 0;
+      appliedCouponCode = null;
+      msg.innerHTML = `<span style="color:var(--danger);">${err.message}</span>`;
+      renderSummary();
+    }
+  });
+
+  document.getElementById('place-order-btn').addEventListener('click', async () => {
+    const alertBox = document.getElementById('checkout-alert');
+    alertBox.innerHTML = '';
+
+    const requiredFields = ['fullName', 'phone', 'line1', 'city', 'state', 'postalCode', 'country'];
+    for (const field of requiredFields) {
+      if (!document.getElementById(field).value.trim()) {
+        alertBox.innerHTML = '<div class="alert alert-error">Please fill in all required shipping fields.</div>';
+        document.getElementById(field).focus();
+        return;
+      }
+    }
+
+    const shippingAddress = {
+      fullName: document.getElementById('fullName').value,
+      phone: document.getElementById('phone').value,
+      line1: document.getElementById('line1').value,
+      line2: document.getElementById('line2').value,
+      city: document.getElementById('city').value,
+      state: document.getElementById('state').value,
+      postalCode: document.getElementById('postalCode').value,
+      country: document.getElementById('country').value
+    };
+
+    const items = getCartItems().map(i => ({ product: i.productId, quantity: i.quantity }));
+
+    const btn = document.getElementById('place-order-btn');
+    btn.disabled = true;
+    btn.textContent = 'Placing order...';
+
+    try {
+      const order = await apiFetch('/orders', {
+        method: 'POST',
+        auth: true,
+        body: {
+          items,
+          shippingAddress,
+          paymentMethod: document.getElementById('paymentMethod').value,
+          couponCode: appliedCouponCode
+        }
+      });
+      clearCartLocal();
+      window.location.href = `/orders.html?placed=${order._id}`;
+    } catch (err) {
+      alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+      btn.disabled = false;
+      btn.textContent = 'Place Order';
+    }
+  });
+});

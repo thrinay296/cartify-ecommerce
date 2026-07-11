@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Cart — Cartify</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/index.html" class="logo">Cart<span>ify</span></a>
+    <nav class="nav-links">
+      <a href="/cart.html" class="nav-link cart-link">🛒 Cart <span class="cart-badge" id="cart-count">0</span></a>
+      <span id="auth-area"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-title">Your Cart</div>
+  <div id="cart-content"></div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">&copy; 2026 Cartify.</div>
+</footer>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/cart.js"></script>
+<script>
+function renderCartPage() {
+  const items = getCartItems();
+  const content = document.getElementById('cart-content');
+
+  if (items.length === 0) {
+    content.innerHTML = `
+      <div class="empty-state">
+        <p>Your cart is empty.</p>
+        <a href="/index.html" class="btn btn-primary mt-20" style="display:inline-block;">Continue Shopping</a>
+      </div>
+    `;
+    return;
+  }
+
+  const rows = items.map(item => `
+    <tr>
+      <td>
+        <div class="cart-item-info">
+          <img src="${item.image || 'https://placehold.co/60x60'}" class="cart-item-img">
+          <div>${item.name}</div>
+        </div>
+      </td>
+      <td>$${item.price.toFixed(2)}</td>
+      <td>
+        <div class="qty-control">
+          <button type="button" data-minus="${item.productId}">-</button>
+          <input type="number" value="${item.quantity}" min="1" max="${item.stock}" data-qty="${item.productId}">
+          <button type="button" data-plus="${item.productId}">+</button>
+        </div>
+      </td>
+      <td>$${(item.price * item.quantity).toFixed(2)}</td>
+      <td><button class="btn btn-outline btn-sm" data-remove="${item.productId}">Remove</button></td>
+    </tr>
+  `).join('');
+
+  const subtotal = getCartSubtotal();
+  const shipping = subtotal >= 55 ? 0 : 5.99;
+
+  content.innerHTML = `
+    <div class="checkout-layout">
+      <table class="cart-table">
+        <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="summary-box">
+        <div class="summary-row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+        <div class="summary-row"><span>Shipping</span><span>${shipping === 0 ? 'FREE' : '$' + shipping.toFixed(2)}</span></div>
+        <div class="summary-row total"><span>Estimated Total</span><span>$${(subtotal + shipping).toFixed(2)}</span></div>
+        <a href="/checkout.html" class="btn btn-primary btn-block mt-20">Proceed to Checkout</a>
+      </div>
+    </div>
+  `;
+
+  content.querySelectorAll('[data-plus]').forEach(btn => btn.addEventListener('click', () => {
+    const items = getCartItems();
+    const item = items.find(i => i.productId === btn.dataset.plus);
+    updateCartQuantity(item.productId, Math.min(item.stock, item.quantity + 1));
+    renderCartPage();
+  }));
+  content.querySelectorAll('[data-minus]').forEach(btn => btn.addEventListener('click', () => {
+    const items = getCartItems();
+    const item = items.find(i => i.productId === btn.dataset.minus);
+    updateCartQuantity(item.productId, Math.max(1, item.quantity - 1));
+    renderCartPage();
+  }));
+  content.querySelectorAll('[data-qty]').forEach(input => input.addEventListener('change', () => {
+    updateCartQuantity(input.dataset.qty, Number(input.value));
+    renderCartPage();
+  }));
+  content.querySelectorAll('[data-remove]').forEach(btn => btn.addEventListener('click', () => {
+    removeFromCart(btn.dataset.remove);
+    renderCartPage();
+  }));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderAuthHeader();
+  updateCartBadge();
+  renderCartPage();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders — Cartify</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/index.html" class="logo">Cart<span>ify</span></a>
+    <nav class="nav-links">
+      <a href="/cart.html" class="nav-link cart-link">🛒 Cart <span class="cart-badge" id="cart-count">0</span></a>
+      <span id="auth-area"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+  <div class="section-title">My Orders</div>
+  <div id="orders-alert"></div>
+  <div id="orders-list"><p class="loading">Loading your orders...</p></div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">&copy; 2026 Cartify.</div>
+</footer>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/cart.js"></script>
+<script>
+function badgeClass(status) { return `badge badge-${status}`; }
+
+async function loadOrders() {
+  const list = document.getElementById('orders-list');
+  try {
+    const orders = await apiFetch('/orders/mine', { auth: true });
+
+    if (orders.length === 0) {
+      list.innerHTML = '<p class="empty-state">You haven\'t placed any orders yet. <a href="/index.html">Start shopping</a>.</p>';
+      return;
+    }
+
+    list.innerHTML = orders.map(order => `
+      <div class="order-card">
+        <div class="order-card-head">
+          <div>
+            <strong>Order #${order._id.slice(-8).toUpperCase()}</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">${new Date(order.createdAt).toLocaleDateString()}</div>
+          </div>
+          <span class="${badgeClass(order.status)}">${order.status}</span>
+        </div>
+        ${order.order_items.map(item => `
+          <div class="order-item-row">
+            <span>${item.name} × ${item.quantity}</span>
+            <span>$${(item.price * item.quantity).toFixed(2)}</span>
+          </div>
+        `).join('')}
+        <div class="flex-between mt-20">
+          <span style="font-size:0.85rem;color:var(--text-muted);">Payment: ${order.payment.method.toUpperCase()} (${order.payment.status})</span>
+          <strong>Total: $${order.totalPrice.toFixed(2)}</strong>
+        </div>
+        ${order.status === 'delivered' ? `
+          <div class="mt-20">
+            <button class="btn btn-outline btn-sm" onclick="promptReturn('${order._id}', '${order.order_items[0]._id}')">Request Return</button>
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
+
+  } catch (err) {
+    list.innerHTML = `<p class="empty-state">Could not load orders: ${err.message}</p>`;
+  }
+}
+
+async function promptReturn(orderId, orderItemId) {
+  const reason = prompt('Why are you returning this item? (e.g. "Wrong size", "Damaged", "Not as described")');
+  if (!reason) return;
+
+  try {
+    await apiFetch('/returns', {
+      method: 'POST',
+      auth: true,
+      body: { order: orderId, orderItemId, reason }
+    });
+    document.getElementById('orders-alert').innerHTML = '<div class="alert alert-success">Return request submitted.</div>';
+  } catch (err) {
+    document.getElementById('orders-alert').innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  requireAuth();
+  renderAuthHeader();
+  updateCartBadge();
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('placed')) {
+    document.getElementById('orders-alert').innerHTML = '<div class="alert alert-success">Order placed successfully! 🎉</div>';
+  }
+
+  loadOrders();
+});
+</script>
+</body>
+</html>

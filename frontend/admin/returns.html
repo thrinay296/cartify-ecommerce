@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Returns — Cartify Admin</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="logo">Cart<span>ify</span></div>
+    <a href="/admin/dashboard.html" class="admin-nav-link">Dashboard</a>
+    <a href="/admin/products.html" class="admin-nav-link">Products</a>
+    <a href="/admin/orders.html" class="admin-nav-link">Orders</a>
+    <a href="/admin/returns.html" class="admin-nav-link active">Returns</a>
+    <a href="/index.html" class="admin-nav-link">← View Store</a>
+    <button id="admin-logout" class="admin-nav-link" style="background:none;border:none;text-align:left;width:100%;">Logout</button>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1>Return Requests</h1>
+      <select id="status-filter" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;">
+        <option value="">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+        <option value="refunded">Refunded</option>
+      </select>
+    </div>
+    <div class="panel">
+      <div id="returns-table"><p class="loading">Loading return requests...</p></div>
+    </div>
+  </main>
+</div>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/admin/returns.js"></script>
+</body>
+</html>

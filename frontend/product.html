@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product — Cartify</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/index.html" class="logo">Cart<span>ify</span></a>
+    <nav class="nav-links">
+      <a href="/cart.html" class="nav-link cart-link">🛒 Cart <span class="cart-badge" id="cart-count">0</span></a>
+      <span id="auth-area"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="container section" id="product-container">
+  <p class="loading">Loading product...</p>
+</main>
+
+<section class="container section" id="reviews-section" style="display:none;">
+  <div class="section-title">Customer Reviews</div>
+  <div id="review-list"></div>
+
+  <div class="panel mt-20" id="review-form-panel" style="display:none;">
+    <h3 style="margin-bottom:12px;">Leave a review</h3>
+    <div id="review-alert"></div>
+    <form id="review-form">
+      <div class="form-group">
+        <label>Rating</label>
+        <select id="review-rating">
+          <option value="5">5 — Excellent</option>
+          <option value="4">4 — Good</option>
+          <option value="3">3 — Average</option>
+          <option value="2">2 — Poor</option>
+          <option value="1">1 — Terrible</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Comment</label>
+        <textarea id="review-comment" rows="3" placeholder="Share your thoughts..."></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">Submit Review</button>
+    </form>
+  </div>
+  <p id="review-login-prompt" style="display:none;" class="text-center mt-20">
+    <a href="/login.html" class="nav-link" style="color:var(--primary);font-weight:600;">Log in</a> to leave a review.
+  </p>
+</section>
+
+<footer class="site-footer">
+  <div class="container">&copy; 2026 Cartify.</div>
+</footer>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/cart.js"></script>
+<script src="/assets/js/product.js"></script>
+</body>
+</html>
