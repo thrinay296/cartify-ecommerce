@@ -2,7 +2,22 @@
 
 A full-stack e-commerce app built with a deliberately plain frontend (no React, no build step) and a Node.js/Express + MongoDB backend.
 
-**Live demo:** _add your deployed link here once hosted_
+**Live demo:** [cartify-demo.netlify.app](https://cartify-demo.netlify.app)
+
+## Why I Built This
+
+I wanted to build a full e-commerce app without leaning on a frontend framework, 
+mainly to prove to myself I understood what React abstracts away — routing, 
+state, and DOM updates, all done by hand across multiple HTML pages. The 
+backend uses a Mongo document structure instead of relational tables on 
+purpose too: order items, status history, and payment info are all embedded 
+directly in each order document, so fetching a full order is a single query 
+instead of several joins.
+
+Biggest challenge was getting CORS right between two genuinely separate 
+servers — the frontend and backend don't share an origin even in production, 
+since one's on Netlify and the other's on Render. Took some real debugging 
+to get the allowed-origins list correct across localhost and both deployed URLs.
 
 ## Tech Stack
 
