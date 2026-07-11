@@ -6,7 +6,7 @@
 
 // Auto-detect environment: localhost during dev, deployed URL in production.
 // Change DEPLOYED_API_URL to your real Render URL once the backend is deployed.
-const DEPLOYED_API_URL = 'https://cartify-api.onrender.com/api';
+const DEPLOYED_API_URL ='https://cartify-ecommerce-lb95.onrender.com';
 const LOCAL_API_URL = 'http://localhost:5000/api';
 
 const API_BASE_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
