@@ -23,6 +23,12 @@ services:
       CARTIFY_JWT_SECRET: ${CARTIFY_JWT_SECRET:?Set CARTIFY_JWT_SECRET in .env}
       CARTIFY_ADMIN_EMAIL: ${CARTIFY_ADMIN_EMAIL:-}
       CARTIFY_ADMIN_PASSWORD: ${CARTIFY_ADMIN_PASSWORD:-}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 35s
+      retries: 8
     depends_on:
       db:
         condition: service_healthy

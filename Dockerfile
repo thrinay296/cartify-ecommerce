@@ -7,6 +7,7 @@ COPY frontend frontend
 RUN mvn -B -f spring-backend/pom.xml package -DskipTests
 
 FROM eclipse-temurin:21-jre
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /build/spring-backend/target/cartify-1.0.0-SNAPSHOT.jar app.jar
 USER 10001
