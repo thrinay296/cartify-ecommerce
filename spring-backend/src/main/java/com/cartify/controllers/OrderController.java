@@ -22,8 +22,9 @@ public class OrderController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> place(@AuthenticationPrincipal UUID account, @Valid @RequestBody Checkout input) {
-        return service.place(account, input);
+    public Map<String, Object> place(@AuthenticationPrincipal UUID account,
+            @RequestHeader(value = "Idempotency-Key", required = false) UUID key, @Valid @RequestBody Checkout input) {
+        return service.place(account, key, input);
     }
 
     @GetMapping("/mine")

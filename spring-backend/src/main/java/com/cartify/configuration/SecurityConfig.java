@@ -33,12 +33,12 @@ public class SecurityConfig {
                 .addFilterBefore(new SensitiveRateLimit(Clock.systemUTC(), authLimit), AnonymousAuthenticationFilter.class)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(h -> h.contentSecurityPolicy(c -> c.policyDirectives(
-                        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                        "default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com; connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
                         + "font-src 'self' https://fonts.gstatic.com; img-src 'self' https: http: data:; object-src 'none'; base-uri 'none'")))
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/payments/webhook").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health", "/api/categories",
-                                "/api/products", "/api/products/{id}", "/api/reviews/product/{id}").permitAll()
+                                "/api/payments/options", "/api/products", "/api/products/{id}", "/api/reviews/product/{id}").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> write(res, 401, "Authentication required"))

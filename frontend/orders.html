@@ -31,6 +31,7 @@
 <script src="/assets/js/api.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cart.js"></script>
+<script src="/assets/js/payments.js"></script>
 <script>
 function badgeClass(status) { return `badge badge-${status}`; }
 
@@ -61,7 +62,10 @@ async function loadOrders() {
         `).join('')}
         <div class="flex-between mt-20">
           <span style="font-size:0.85rem;color:var(--text-muted);">Payment: ${order.payment.method.toUpperCase()} (${order.payment.status})</span>
-          <strong>Total: $${order.totalPrice.toFixed(2)}</strong>
+          <strong>Total: ${order.totalPrice.toFixed(2)}</strong>
+          ${order.status === 'pending' && order.payment.method !== 'cod' &&
+             ['pending', 'failed'].includes(order.payment.status)
+            ? `<button class="btn btn-primary btn-sm" data-pay-order="${order._id}">Open test checkout</button>` : ''}
         </div>
         ${order.status === 'delivered' ? `
           <div class="mt-20">
@@ -72,6 +76,9 @@ async function loadOrders() {
       </div>
     `).join('');
 
+    list.querySelectorAll('[data-pay-order]').forEach(button => {
+      button.addEventListener('click', () => openTestCheckout(button));
+    });
     list.querySelectorAll('[data-return-item]').forEach(button => {
       button.addEventListener('click', () => promptReturn(button.dataset.returnOrder, button.dataset.returnItem));
     });

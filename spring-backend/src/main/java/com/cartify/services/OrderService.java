@@ -26,19 +26,30 @@ public class OrderService {
     private final CatalogService catalog;
     private final CouponService coupons;
     private final CartService cart;
+    private final PaymentService payments;
 
-    public OrderService(PurchaseRepository purchases, CatalogService catalog, CouponService coupons, CartService cart) {
+    public OrderService(PurchaseRepository purchases, CatalogService catalog, CouponService coupons, CartService cart, PaymentService payments) {
         this.purchases = purchases;
         this.catalog = catalog;
         this.coupons = coupons;
         this.cart = cart;
+        this.payments = payments;
     }
 
     @Transactional
-    public Map<String, Object> place(UUID account, Checkout input) {
+    public Map<String, Object> place(UUID account, UUID checkoutKey, Checkout input) {
         var lines = CartService.uniqueLines(input.items());
         Purchase purchase = new Purchase();
+        purchase.paymentMethod = input.paymentMethod() == null ? "cod" : input.paymentMethod();
+        if (!"cod".equals(purchase.paymentMethod) && !payments.enabled()) {
+            throw ApiException.unavailable("Razorpay test checkout is disabled");
+        }
         purchase.account = cart.lockAccount(account);
+        if (checkoutKey != null) {
+            var existing = purchases.findByAccountIdAndCheckoutKey(account, checkoutKey);
+            if (existing.isPresent()) return Views.order(existing.get(), false);
+        }
+        purchase.checkoutKey = checkoutKey;
         purchase.itemsPrice = BigDecimal.ZERO;
         for (Line line : lines.values()) {
             Product product = catalog.lockedProduct(line.product());
@@ -63,7 +74,6 @@ public class OrderService {
         var address = input.shippingAddress();
         purchase.shippingAddress = new Address(address.fullName(), address.phone(), address.line1(), address.line2(),
                 address.city(), address.state(), address.postalCode(), address.country());
-        purchase.paymentMethod = input.paymentMethod() == null ? "cod" : input.paymentMethod();
         addHistory(purchase, "Order placed");
         purchases.saveAndFlush(purchase);
         cart.clear(account);
@@ -89,7 +99,14 @@ public class OrderService {
         Purchase purchase = lock(id);
         if (purchase.status.equals(input.status())) return Views.order(purchase, true);
         if (!NEXT.get(purchase.status).contains(input.status())) throw ApiException.conflict("Invalid order status transition");
+        if (!"cancelled".equals(input.status()) && !"cod".equals(purchase.paymentMethod)
+                && !"paid".equals(purchase.paymentStatus)) {
+            throw ApiException.conflict("Online payment must be captured before fulfillment");
+        }
         if ("cancelled".equals(input.status())) {
+            if (!"cod".equals(purchase.paymentMethod) && purchase.gatewayPaymentId == null) {
+                purchase.paymentStatus = "cancelled";
+            }
             var sorted = purchase.items.stream().sorted(Comparator.comparing(i -> i.product.id)).toList();
             for (OrderItem item : sorted) {
                 catalog.changeStock(catalog.lockedProduct(item.product.id), item.quantity, "order-cancelled");

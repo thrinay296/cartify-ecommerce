@@ -3,6 +3,8 @@
  * from localStorage cart, applies coupon, places the order via the API.
  */
 
+let checkoutKey;
+let checkoutFingerprint;
 let appliedDiscount = 0;
 let appliedCouponCode = null;
 
@@ -39,6 +41,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   renderSummary();
+  apiFetch('/payments/options').then(({ online }) => {
+    if (!online) return;
+    document.querySelectorAll('#paymentMethod option:not([value="cod"])').forEach(option => { option.disabled = false; });
+  }).catch(() => { /* COD stays available when configuration is unreachable. */ });
 
   document.getElementById('apply-coupon-btn').addEventListener('click', async () => {
     const code = document.getElementById('couponCode').value.trim();
@@ -94,15 +100,18 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.textContent = 'Placing order...';
 
     try {
+      const body = { items, shippingAddress, paymentMethod: document.getElementById('paymentMethod').value,
+        couponCode: appliedCouponCode };
+      const fingerprint = JSON.stringify(body);
+      if (checkoutFingerprint !== fingerprint) {
+        checkoutKey = crypto.randomUUID();
+        checkoutFingerprint = fingerprint;
+      }
       const order = await apiFetch('/orders', {
         method: 'POST',
         auth: true,
-        body: {
-          items,
-          shippingAddress,
-          paymentMethod: document.getElementById('paymentMethod').value,
-          couponCode: appliedCouponCode
-        }
+        headers: { 'Idempotency-Key': checkoutKey },
+        body
       });
       clearCartLocal();
       window.location.href = `/orders.html?placed=${order._id}`;

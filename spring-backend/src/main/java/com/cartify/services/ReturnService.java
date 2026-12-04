@@ -60,6 +60,9 @@ public class ReturnService {
         if (!NEXT.get(request.status).contains(status)) throw ApiException.conflict("Invalid return status transition");
         if ("refunded".equals(status)) {
             OrderItem item = request.orderItem;
+            if (item.purchase.gatewayPaymentId != null) {
+                throw ApiException.conflict("Online per-item refunds require provider reconciliation");
+            }
             catalog.changeStock(catalog.lockedProduct(item.product.id), item.quantity, "return");
         }
         request.status = status;

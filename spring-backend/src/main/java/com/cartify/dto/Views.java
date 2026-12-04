@@ -44,7 +44,7 @@ public final class Views {
         return object("_id", value.id, "user", user, "shippingAddress", value.shippingAddress,
                 "coupon", object("code", value.couponCode, "discountAmount", value.discountAmount),
                 "itemsPrice", value.itemsPrice, "shippingPrice", value.shippingPrice, "totalPrice", value.totalPrice,
-                "payment", object("method", value.paymentMethod, "status", "pending", "transactionId", null),
+                "payment", object("method", value.paymentMethod, "status", value.paymentStatus, "transactionId", value.gatewayPaymentId),
                 "status", value.status, "createdAt", value.createdAt, "updatedAt", value.updatedAt,
                 "order_items", value.items.stream().map(i -> object("_id", i.id, "product", i.product.id,
                         "name", i.name, "image", i.image, "price", i.price, "quantity", i.quantity)).toList(),

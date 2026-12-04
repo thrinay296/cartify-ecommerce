@@ -97,7 +97,7 @@ class CartifyApiTest {
                 .path("discountAmount").asInt());
 
         JsonNode placed = call("POST", "/api/orders", buyer,
-                object("items", items, "shippingAddress", ADDRESS, "couponCode", code, "paymentMethod", "card"), 201);
+                object("items", items, "shippingAddress", ADDRESS, "couponCode", code, "paymentMethod", "cod"), 201);
         assertEquals(22.99, placed.path("totalPrice").asDouble(), 0.001);
         assertEquals("pending", placed.path("payment").path("status").asText());
         assertEquals(0, stock(product));
@@ -161,6 +161,31 @@ class CartifyApiTest {
             for (int i = 0; i < 2; i++) call("PUT", "/api/orders/" + order + "/status", admin, object("status", "cancelled"), 200);
         }
         assertEquals(1, stock(product));
+    }
+
+    @Test
+    void repeatedCheckoutKeyCreatesOnePurchaseAndReservesStockOnce() throws Exception {
+        String admin = admin();
+        String buyer = customer();
+        String category = id(call("POST", "/api/categories", admin,
+                object("name", "replay-" + UUID.randomUUID()), 201));
+        String product = product(admin, category, "Replay item", 2);
+        String body = json.writeValueAsString(checkout(product, 1, null));
+        String key = UUID.randomUUID().toString();
+        String firstId = null;
+        for (int attempt = 0; attempt < 2; attempt++) {
+            var response = mvc.perform(MockMvcRequestBuilders.post("/api/orders")
+                    .header("Authorization", "Bearer " + buyer).header("Idempotency-Key", key)
+                    .contentType(MediaType.APPLICATION_JSON).content(body)).andReturn().getResponse();
+            assertEquals(201, response.getStatus());
+            String currentId = id(json.readTree(response.getContentAsString()));
+            if (firstId == null) firstId = currentId;
+            else assertEquals(firstId, currentId);
+        }
+        assertEquals(1, stock(product));
+        assertEquals(1, call("GET", "/api/orders/mine", buyer, null, 200).size());
+        assertFalse(call("GET", "/api/payments/options", null, null, 200).path("online").asBoolean());
+        call("GET", "/ready", null, null, 200);
     }
 
     private Map<String, Object> checkout(String product, int quantity, String coupon) {

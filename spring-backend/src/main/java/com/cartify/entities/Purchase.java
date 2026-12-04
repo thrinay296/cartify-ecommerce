@@ -16,6 +16,11 @@ public class Purchase extends BaseEntity {
     public BigDecimal shippingPrice;
     public BigDecimal totalPrice;
     public String paymentMethod;
+    public java.util.UUID checkoutKey;
+    public String paymentStatus = "pending";
+    public String gatewayOrderId;
+    public String gatewayPaymentId;
+    public String gatewayRefundId;
     public String status = "pending";
     @OneToMany(mappedBy = "purchase", cascade = CascadeType.ALL)
     @OrderBy("createdAt, id")
