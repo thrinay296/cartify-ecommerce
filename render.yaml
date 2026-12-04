@@ -4,7 +4,7 @@ services:
     runtime: docker
     plan: free
     branch: spring-boot-migration
-    autoDeployTrigger: off
+    autoDeployTrigger: "off"
     healthCheckPath: /ready
     envVars:
       - key: DATABASE_URL
