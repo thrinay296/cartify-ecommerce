@@ -2,6 +2,10 @@ package com.cartify.configuration;
 
 import com.cartify.repositories.AccountRepository;
 import com.cartify.security.JwtTokens;
+import com.cartify.security.SensitiveRateLimit;
+import java.time.Clock;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
@@ -24,8 +28,9 @@ public class SecurityConfig {
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean
-    SecurityFilterChain web(HttpSecurity http, JwtTokens tokens, AccountRepository accounts) throws Exception {
+    SecurityFilterChain web(HttpSecurity http, JwtTokens tokens, AccountRepository accounts, @Value("${cartify.auth-limit:20}") int authLimit) throws Exception {
         return http.csrf(csrf -> csrf.disable())
+                .addFilterBefore(new SensitiveRateLimit(Clock.systemUTC(), authLimit), AnonymousAuthenticationFilter.class)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(h -> h.contentSecurityPolicy(c -> c.policyDirectives(
                         "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
