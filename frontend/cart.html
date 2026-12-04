@@ -49,8 +49,8 @@ function renderCartPage() {
     <tr>
       <td>
         <div class="cart-item-info">
-          <img src="${item.image || 'https://placehold.co/60x60'}" class="cart-item-img">
-          <div>${item.name}</div>
+          <img src="${imageSrc(item.image, "https://placehold.co/60x60")}" class="cart-item-img">
+          <div>${escapeHtml(item.name)}</div>
         </div>
       </td>
       <td>$${item.price.toFixed(2)}</td>

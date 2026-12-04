@@ -55,7 +55,7 @@ async function loadOrders() {
         </div>
         ${order.order_items.map(item => `
           <div class="order-item-row">
-            <span>${item.name} × ${item.quantity}</span>
+            <span>${escapeHtml(item.name)} × ${item.quantity}</span>
             <span>$${(item.price * item.quantity).toFixed(2)}</span>
           </div>
         `).join('')}
@@ -65,14 +65,18 @@ async function loadOrders() {
         </div>
         ${order.status === 'delivered' ? `
           <div class="mt-20">
-            <button class="btn btn-outline btn-sm" onclick="promptReturn('${order._id}', '${order.order_items[0]._id}')">Request Return</button>
+            ${order.order_items.map(item => `<button class="btn btn-outline btn-sm" type="button"
+              data-return-order="${order._id}" data-return-item="${item._id}">Return ${escapeHtml(item.name)}</button>`).join(' ')}
           </div>
         ` : ''}
       </div>
     `).join('');
 
+    list.querySelectorAll('[data-return-item]').forEach(button => {
+      button.addEventListener('click', () => promptReturn(button.dataset.returnOrder, button.dataset.returnItem));
+    });
   } catch (err) {
-    list.innerHTML = `<p class="empty-state">Could not load orders: ${err.message}</p>`;
+    list.innerHTML = `<p class="empty-state">Could not load orders: ${escapeHtml(err.message)}</p>`;
   }
 }
 
@@ -88,7 +92,7 @@ async function promptReturn(orderId, orderItemId) {
     });
     document.getElementById('orders-alert').innerHTML = '<div class="alert alert-success">Return request submitted.</div>';
   } catch (err) {
-    document.getElementById('orders-alert').innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+    document.getElementById('orders-alert').innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
   }
 }
 

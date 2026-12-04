@@ -12,7 +12,7 @@ function renderSummary() {
 
   list.innerHTML = items.map(i => `
     <div class="order-item-row">
-      <span>${i.name} × ${i.quantity}</span>
+      <span>${escapeHtml(i.name)} × ${i.quantity}</span>
       <span>$${(i.price * i.quantity).toFixed(2)}</span>
     </div>
   `).join('');
@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const result = await apiFetch('/coupons/validate', {
         method: 'POST',
         auth: true,
-        body: { code, orderTotal: getCartSubtotal() }
+        body: { code, orderTotal: Number(getCartSubtotal().toFixed(2)) }
       });
       appliedDiscount = result.discountAmount;
       appliedCouponCode = result.code;
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       appliedDiscount = 0;
       appliedCouponCode = null;
-      msg.innerHTML = `<span style="color:var(--danger);">${err.message}</span>`;
+      msg.innerHTML = `<span style="color:var(--danger);">${escapeHtml(err.message)}</span>`;
       renderSummary();
     }
   });
@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
       clearCartLocal();
       window.location.href = `/orders.html?placed=${order._id}`;
     } catch (err) {
-      alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+      alertBox.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
       btn.disabled = false;
       btn.textContent = 'Place Order';
     }

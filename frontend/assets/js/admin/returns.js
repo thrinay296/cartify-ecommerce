@@ -1,4 +1,4 @@
-const RETURN_STATUS_OPTIONS = ['pending', 'approved', 'rejected', 'refunded'];
+const NEXT_RETURN_STATUS = { pending: ['approved', 'rejected'], approved: ['refunded'] };
 
 async function loadReturns(statusFilter = '') {
   const container = document.getElementById('returns-table');
@@ -20,13 +20,13 @@ async function loadReturns(statusFilter = '') {
           ${returns.map(r => `
             <tr>
               <td>#${r.order ? r.order._id.slice(-8).toUpperCase() : 'N/A'}</td>
-              <td>${r.user ? `${r.user.name}<br><span style="color:var(--text-muted);font-size:0.78rem;">${r.user.email}</span>` : 'N/A'}</td>
-              <td>${r.reason}</td>
-              <td>${r.comment || '—'}</td>
+              <td>${r.user ? `${escapeHtml(r.user.name)}<br><span style="color:var(--text-muted);font-size:0.78rem;">${escapeHtml(r.user.email)}</span>` : 'N/A'}</td>
+              <td>${escapeHtml(r.reason)}</td>
+              <td>${escapeHtml(r.comment || '—')}</td>
               <td>${new Date(r.createdAt).toLocaleDateString()}</td>
               <td>
                 <select data-return-id="${r._id}" class="return-status-select">
-                  ${RETURN_STATUS_OPTIONS.map(s => `<option value="${s}" ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}
+                  ${[r.status, ...(NEXT_RETURN_STATUS[r.status] || [])].map(s => `<option value="${s}" ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
               </td>
             </tr>
@@ -43,6 +43,7 @@ async function loadReturns(statusFilter = '') {
             auth: true,
             body: { status: select.value }
           });
+          await loadReturns(document.getElementById("status-filter").value);
         } catch (err) {
           alert(err.message);
           loadReturns(document.getElementById('status-filter').value);
@@ -51,7 +52,7 @@ async function loadReturns(statusFilter = '') {
     });
 
   } catch (err) {
-    container.innerHTML = `<p class="empty-state">Error loading returns: ${err.message}</p>`;
+    container.innerHTML = `<p class="empty-state">Error loading returns: ${escapeHtml(err.message)}</p>`;
   }
 }
 

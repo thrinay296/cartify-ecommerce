@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${recent.map(o => `
             <tr>
               <td>#${o._id.slice(-8).toUpperCase()}</td>
-              <td>${o.user ? o.user.name : 'N/A'}</td>
+              <td>${escapeHtml(o.user ? o.user.name : 'N/A')}</td>
               <td>$${o.totalPrice.toFixed(2)}</td>
               <td><span class="badge badge-${o.status}">${o.status}</span></td>
               <td>${new Date(o.createdAt).toLocaleDateString()}</td>
@@ -39,6 +39,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     ` : '<p class="empty-state">No orders yet.</p>';
 
   } catch (err) {
-    document.getElementById('recent-orders').innerHTML = `<p class="empty-state">Error loading dashboard: ${err.message}</p>`;
+    document.getElementById('recent-orders').innerHTML = `<p class="empty-state">Error loading dashboard: ${escapeHtml(err.message)}</p>`;
   }
 });

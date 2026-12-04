@@ -4,14 +4,23 @@
  * instead of raw fetch() so auth headers + error handling stay consistent.
  */
 
-// Auto-detect environment: localhost during dev, deployed URL in production.
-// Change DEPLOYED_API_URL to your real Render URL once the backend is deployed.
-const DEPLOYED_API_URL ='https://cartify-ecommerce-lb95.onrender.com/api';
-const LOCAL_API_URL = 'http://localhost:5000/api';
+const API_BASE_URL = '/api';
 
-const API_BASE_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-  ? LOCAL_API_URL
-  : DEPLOYED_API_URL;
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function imageSrc(value, fallback) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' || url.protocol === 'http:') return escapeHtml(url.href);
+  } catch {
+    // Fall back for blank or invalid URLs.
+  }
+  return escapeHtml(fallback);
+}
 
 /**
  * apiFetch — wraps fetch() with:
@@ -24,7 +33,7 @@ async function apiFetch(path, { method = 'GET', body, auth = false, headers = {}
   const finalHeaders = { 'Content-Type': 'application/json', ...headers };
 
   if (auth) {
-    const token = localStorage.getItem('cartify_token');
+    const token = localStorage.getItem('cartify_spring_token');
     if (token) finalHeaders['Authorization'] = `Bearer ${token}`;
   }
 

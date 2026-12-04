@@ -1,4 +1,4 @@
-const STATUS_OPTIONS = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+const NEXT_ORDER_STATUS = { pending: ['processing', 'cancelled'], processing: ['shipped', 'cancelled'], shipped: ['delivered'] };
 
 async function loadAllOrders() {
   const container = document.getElementById('orders-table');
@@ -17,13 +17,13 @@ async function loadAllOrders() {
           ${orders.map(o => `
             <tr>
               <td>#${o._id.slice(-8).toUpperCase()}</td>
-              <td>${o.user ? `${o.user.name}<br><span style="color:var(--text-muted);font-size:0.78rem;">${o.user.email}</span>` : 'N/A'}</td>
+              <td>${o.user ? `${escapeHtml(o.user.name)}<br><span style="color:var(--text-muted);font-size:0.78rem;">${escapeHtml(o.user.email)}</span>` : 'N/A'}</td>
               <td>${o.order_items.length} item(s)</td>
               <td>$${o.totalPrice.toFixed(2)}</td>
               <td>${o.payment.method.toUpperCase()}</td>
               <td>
                 <select data-order-id="${o._id}" class="status-select">
-                  ${STATUS_OPTIONS.map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
+                  ${[o.status, ...(NEXT_ORDER_STATUS[o.status] || [])].map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
               </td>
               <td>${new Date(o.createdAt).toLocaleDateString()}</td>
@@ -41,6 +41,7 @@ async function loadAllOrders() {
             auth: true,
             body: { status: select.value, note: `Status updated to ${select.value}` }
           });
+          await loadAllOrders();
         } catch (err) {
           alert(err.message);
           loadAllOrders();
@@ -49,7 +50,7 @@ async function loadAllOrders() {
     });
 
   } catch (err) {
-    container.innerHTML = `<p class="empty-state">Error loading orders: ${err.message}</p>`;
+    container.innerHTML = `<p class="empty-state">Error loading orders: ${escapeHtml(err.message)}</p>`;
   }
 }
 

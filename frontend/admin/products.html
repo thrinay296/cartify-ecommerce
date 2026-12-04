@@ -54,6 +54,7 @@
         </div>
         <div class="form-group">
           <label><input type="checkbox" id="p-featured" style="width:auto;display:inline-block;"> Featured product</label>
+          <label><input type="checkbox" id="p-active" style="width:auto;display:inline-block;" checked> Visible in catalog</label>
         </div>
         <div style="display:flex;gap:10px;">
           <button class="btn btn-primary" type="submit">Save Product</button>
@@ -64,6 +65,11 @@
 
     <div class="panel">
       <div id="products-table"><p class="loading">Loading products...</p></div>
+    <nav id="admin-product-pages" aria-label="Product pages" hidden>
+      <button class="btn btn-outline btn-sm" id="admin-product-prev" type="button">Previous</button>
+      <span id="admin-product-page" aria-live="polite"></span>
+      <button class="btn btn-outline btn-sm" id="admin-product-next" type="button">Next</button>
+    </nav>
     </div>
   </main>
 </div>

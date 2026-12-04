@@ -1,140 +1,61 @@
 # Cartify
 
-A full-stack e-commerce app built with a deliberately plain frontend (no React, no build step) and a Node.js/Express + MongoDB backend.
+Cartify is an e-commerce storefront with a Java 21 Spring Boot API and PostgreSQL. The browser UI is the original multipage HTML, CSS, and JavaScript. The Java application serves those files and the API from the same origin. The original Express and MongoDB code is in `backend/`.
 
-**Live demo:** [cartify-demo.netlify.app](https://cartify-demo.netlify.app)
+## Run on Windows with Docker Desktop
 
-## Why I Built This
+Install Docker Desktop with Linux containers enabled. In PowerShell, clone the migration branch and open the project:
 
-I wanted to build a full e-commerce app without leaning on a frontend framework, 
-mainly to prove to myself I understood what React abstracts away — routing, 
-state, and DOM updates, all done by hand across multiple HTML pages. The 
-backend uses a Mongo document structure instead of relational tables on 
-purpose too: order items, status history, and payment info are all embedded 
-directly in each order document, so fetching a full order is a single query 
-instead of several joins.
-
-Biggest challenge was getting CORS right between two genuinely separate 
-servers — the frontend and backend don't share an origin even in production, 
-since one's on Netlify and the other's on Render. Took some real debugging 
-to get the allowed-origins list correct across localhost and both deployed URLs.
-
-## Tech Stack
-
-- **Frontend:** HTML, CSS, vanilla JavaScript (multi-page, no framework, no build tooling)
-- **Backend:** Node.js, Express
-- **Database:** MongoDB (Atlas)
-- **Auth:** JWT + bcryptjs
-
-## Features
-
-- Product catalog with category filters, search, and sorting
-- Product detail pages with star ratings and customer reviews
-- Cart persisted in `localStorage` (survives reloads, no login required to browse/add to cart)
-- Full checkout flow with shipping address, coupon codes, and order placement
-- Order history with return requests
-- Admin dashboard: manage products & categories, view/update order status, approve/reject returns
-
-## Project Structure
-
-```
-cartify/
-├── backend/          Express REST API
-│   ├── models/        Mongoose schemas
-│   ├── routes/        Route definitions
-│   ├── controllers/   Business logic
-│   ├── middleware/    JWT auth + admin role check
-│   └── server.js
-└── frontend/          Static HTML/CSS/JS (no build step)
-    ├── admin/          Admin pages
-    └── assets/
-        ├── css/
-        └── js/
+```powershell
+git clone --branch spring-boot-migration https://github.com/thrinay296/cartify-ecommerce.git
+cd cartify-ecommerce
+Copy-Item .env.example .env
+# Generate separate values and paste them into .env using a local editor.
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+notepad .env
+docker compose up --build -d
+docker compose logs -f app
 ```
 
-## Running Locally
+Use PowerShell 7 for the commands above. For Windows PowerShell 5.1, generate each value with `$bytes = New-Object byte[] 32; $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes); [Convert]::ToBase64String($bytes); $rng.Dispose()`.
 
-You need two things running at once, in two terminals.
+Use one generated value for `POSTGRES_PASSWORD` and the other for `CARTIFY_JWT_SECRET`. Set an admin email and a unique password of at least 12 characters for first startup. Keep `.env` local and use a secure secret store when deploying. At startup, PostgreSQL runs Flyway's migration and Spring bootstraps the admin if configured. After the account is created, the two bootstrap variables can be cleared for subsequent starts.
 
-### 1. Backend
+- Storefront at [localhost:8080](http://localhost:8080/)
+- Admin login at [localhost:8080/admin/login.html](http://localhost:8080/admin/login.html)
+- Swagger UI at [localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+- API health at [localhost:8080/api/health](http://localhost:8080/api/health)
 
-```bash
-cd backend
-npm install
-cp .env.example .env
+The catalog starts empty. Sign in as admin, create a category, then add a product with stock. Register a separate customer account to exercise checkout and returns. Stop the services with `docker compose down`. The named database volume persists between starts.
+
+## Run directly with Java and PostgreSQL
+
+Install JDK 21, Maven, and PostgreSQL. Create a database named `cartify` owned by a dedicated PostgreSQL login, or use the URL for another database owned by that login. Assign the environment variables below in your terminal and start the application. The app requires permission to create its first schema and run later Flyway migrations.
+
+```powershell
+$env:DATABASE_URL = 'jdbc:postgresql://localhost:5432/cartify'
+$env:POSTGRES_USER = 'cartify'
+# Set POSTGRES_PASSWORD and CARTIFY_JWT_SECRET in this shell from your local secret store.
+# Optionally set CARTIFY_ADMIN_EMAIL and CARTIFY_ADMIN_PASSWORD for first startup.
+mvn -f spring-backend/pom.xml spring-boot:run
 ```
 
-Edit `.env`:
-```
-MONGODB_URI=your_mongodb_atlas_connection_string
-JWT_SECRET=any_long_random_string
-PORT=5000
-FRONTEND_URL=http://localhost:5500
-```
+To build and test, run `mvn -f spring-backend/pom.xml clean verify`. The integration suite uses Docker via Testcontainers. For a dedicated, disposable PostgreSQL database, set `CARTIFY_TEST_JDBC_URL`, `CARTIFY_TEST_DB_USER`, and `CARTIFY_TEST_DB_PASSWORD` to use it instead. To run the packaged application, use `java -jar spring-backend/target/cartify-1.0.0-SNAPSHOT.jar` with the same runtime variables.
 
-Then:
-```bash
-npm run dev
-```
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | JDBC URL, defaults to `jdbc:postgresql://localhost:5432/cartify` |
+| `POSTGRES_USER` | PostgreSQL login, defaults to `cartify` |
+| `POSTGRES_PASSWORD` | Required PostgreSQL password |
+| `CARTIFY_JWT_SECRET` | Required Base64-encoded secret containing at least 32 random bytes |
+| `CARTIFY_ADMIN_EMAIL` and `CARTIFY_ADMIN_PASSWORD` | Optional first-start admin credentials, supplied together |
+| `PORT` | Application HTTP port when running directly, defaults to `8080` |
 
-The API runs at `http://localhost:5000`.
+PostgreSQL starts with a new schema. MongoDB users, products, orders, and browser sessions require a separate data import and cutover. Card and UPI choices record the requested method with payment pending. The application has no live payment or refund gateway.
 
-### 2. Frontend
-
-In a separate terminal:
-```bash
-cd frontend
-npx serve . -l 5500
-```
-(or use VS Code's "Live Server" extension pointed at the `frontend` folder — just make sure it runs on port 5500, since that's what the backend's CORS is set to allow. If you use a different port, update `FRONTEND_URL` in `backend/.env` to match.)
-
-Open `http://localhost:5500/index.html` in your browser.
-
-## Creating an Admin Account
-
-There's no admin signup form on purpose. Register a normal account through the site, then manually flip its role in MongoDB:
-
-```js
-// In MongoDB Atlas's "Browse Collections" or via mongosh:
-db.users.updateOne(
-  { email: "you@example.com" },
-  { $set: { role: "admin" } }
-)
-```
-
-Then log in at `/admin/login.html` with that account.
-
-## Deployment
-
-- **Frontend:** GitHub Pages or Netlify (static hosting)
-- **Backend:** Render (free tier — note: it spins down after ~15 min idle, so the first request after a while may take 30-60 seconds to wake up)
-- **Database:** MongoDB Atlas free tier
-
-Before deploying, update:
-1. `frontend/assets/js/api.js` → set `DEPLOYED_API_URL` to your live Render URL
-2. `backend/server.js` (or `.env`'s `FRONTEND_URL`) → set it to your deployed frontend URL, so CORS allows it
-3. Set `MONGODB_URI` and `JWT_SECRET` as environment variables in Render's dashboard (don't commit `.env`)
-
-## API Overview
-
-| Method | Endpoint | Auth |
-|---|---|---|
-| POST | `/api/auth/register` | — |
-| POST | `/api/auth/login` | — |
-| GET | `/api/products` | — |
-| GET | `/api/products/:id` | — |
-| POST/PUT/DELETE | `/api/products` | Admin |
-| GET | `/api/categories` | — |
-| POST/PUT/DELETE | `/api/categories` | Admin |
-| POST | `/api/orders` | User |
-| GET | `/api/orders/mine` | User |
-| GET | `/api/orders` | Admin |
-| PUT | `/api/orders/:id/status` | Admin |
-| POST | `/api/coupons/validate` | User |
-| POST | `/api/returns` | User |
-| GET/PUT | `/api/returns` | Admin |
-| GET/POST/DELETE | `/api/reviews` | Mixed |
+See [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API reference](docs/API_REFERENCE.md), [project flows](docs/PROJECT_FLOW.md), [Spring Boot concepts](docs/SPRING_BOOT_CONCEPTS.md), [interview questions](docs/INTERVIEW_QUESTIONS.md), [learning roadmap](docs/LEARNING_ROADMAP.md), and [test report](docs/TEST_REPORT.md).
 
 ## License
 
-MIT — free to use for learning or as a portfolio piece.
+MIT. The original project is available for learning and portfolio use.

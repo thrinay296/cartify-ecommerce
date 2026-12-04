@@ -3,6 +3,8 @@
  * loads products with current filters, renders the grid, handles search.
  */
 
+let currentPage = 1;
+let latestRequest = 0;
 let currentFilters = { category: '', search: '', minPrice: '', maxPrice: '', sort: '' };
 
 function renderProductCard(product) {
@@ -20,12 +22,12 @@ function renderProductCard(product) {
   return `
     <div class="product-card">
       <a href="/product.html?id=${product._id}">
-        <img src="${img}" class="product-card-img" alt="${product.name}">
+        <img src="${imageSrc(img, "https://placehold.co/300x300")}" class="product-card-img" alt="${escapeHtml(product.name)}">
       </a>
       <div class="product-card-body">
-        <div class="product-card-cat">${product.category ? product.category.name : ''}</div>
+        <div class="product-card-cat">${escapeHtml(product.category ? product.category.name : '')}</div>
         <a href="/product.html?id=${product._id}">
-          <div class="product-card-title">${product.name}</div>
+          <div class="product-card-title">${escapeHtml(product.name)}</div>
         </a>
         <div class="product-card-price">${priceHtml}</div>
         ${stockLabel}
@@ -43,7 +45,7 @@ async function loadCategories() {
     const list = document.getElementById('category-list');
     categories.forEach(cat => {
       const label = document.createElement('label');
-      label.innerHTML = `<input type="radio" name="category" value="${cat._id}"> ${cat.name}`;
+      label.innerHTML = `<input type="radio" name="category" value="${cat._id}"> ${escapeHtml(cat.name)}`;
       list.appendChild(label);
     });
   } catch (err) {
@@ -52,7 +54,10 @@ async function loadCategories() {
 }
 
 async function loadProducts() {
+  const request = ++latestRequest;
   const grid = document.getElementById('product-grid');
+  const pages = document.getElementById('catalog-pages');
+  pages.hidden = true;
   grid.innerHTML = '<p class="loading">Loading products...</p>';
 
   const params = new URLSearchParams();
@@ -62,9 +67,15 @@ async function loadProducts() {
   if (currentFilters.maxPrice) params.set('maxPrice', currentFilters.maxPrice);
   if (currentFilters.sort) params.set('sort', currentFilters.sort);
   params.set('limit', '24');
+  params.set('page', String(currentPage));
 
   try {
     const data = await apiFetch(`/products?${params.toString()}`);
+    if (request !== latestRequest) return;
+    pages.hidden = data.pages <= 1;
+    document.getElementById('previous-page').disabled = data.page <= 1;
+    document.getElementById('next-page').disabled = data.page >= data.pages;
+    document.getElementById('catalog-page-label').textContent = 'Page ' + data.page + ' of ' + data.pages;
     if (data.products.length === 0) {
       grid.innerHTML = '<p class="empty-state">No products match your filters. Try adjusting them.</p>';
       return;
@@ -80,13 +91,22 @@ async function loadProducts() {
       });
     });
   } catch (err) {
-    grid.innerHTML = `<p class="empty-state">Could not load products: ${err.message}</p>`;
+    if (request !== latestRequest) return;
+    grid.innerHTML = `<p class="empty-state">Could not load products: ${escapeHtml(err.message)}</p>`;
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   renderAuthHeader();
   updateCartBadge();
+  document.getElementById('previous-page').addEventListener('click', () => {
+    currentPage--;
+    loadProducts();
+  });
+  document.getElementById('next-page').addEventListener('click', () => {
+    currentPage++;
+    loadProducts();
+  });
   loadCategories();
   loadProducts();
 
@@ -96,12 +116,14 @@ document.addEventListener('DOMContentLoaded', () => {
     currentFilters.minPrice = document.getElementById('min-price').value;
     currentFilters.maxPrice = document.getElementById('max-price').value;
     currentFilters.sort = document.getElementById('sort-select').value;
+    currentPage = 1;
     loadProducts();
   });
 
   document.getElementById('search-form').addEventListener('submit', (e) => {
     e.preventDefault();
     currentFilters.search = document.getElementById('search-input').value.trim();
+    currentPage = 1;
     loadProducts();
   });
 });

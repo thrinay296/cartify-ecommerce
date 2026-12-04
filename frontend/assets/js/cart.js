@@ -3,7 +3,7 @@
  * without needing a login. Included on every page AFTER api.js + auth.js.
  */
 
-const CART_KEY = 'cartify_cart'; // array of { productId, name, price, image, quantity, stock }
+const CART_KEY = 'cartify_spring_cart'; // array of { productId, name, price, image, quantity, stock }
 
 function getCartItems() {
   const raw = localStorage.getItem(CART_KEY);
