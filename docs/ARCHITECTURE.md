@@ -50,3 +50,20 @@ flowchart LR
 The customer-facing catalog hides deactivated products. Historical order items hold snapshots, so removing a product from the catalog cannot break an old order. Checkout takes product locks in UUID order, calculates totals from the database, then takes a coupon lock if needed. The transaction covers stock changes, coupon redemption, purchase insertion, history and server cart clearing. Cancellation and return completion restore quantities under product locks. JWT validation reloads the account and uses its current database role.
 
 Compose runs one app process and one PostgreSQL service in a private network. The built jar packages the storefront, so regular browser requests need no CORS configuration. The live database, persistent volume, secret management, TLS termination and monitoring remain deployment responsibilities.
+
+## Phase 2 paths
+
+```mermaid
+flowchart LR
+    Browser --> Checkout[OrderController and OrderService]
+    Browser --> Pay[PaymentController and PaymentService]
+    Pay --> Gateway[Razorpay test API]
+    Gateway -->|Signed events| Pay
+    Pay --> DB[(PostgreSQL purchases and event IDs)]
+    Checkout --> DB
+    Export[Offline MongoDB JSON] --> Import[Python importer]
+    Import --> DB
+    CI[GitHub Actions] --> Compose[Container readiness and persistence]
+```
+
+A consistent account lock allows checkout retries to reuse a persisted purchase. A purchase lock serializes gateway order creation, capture and refunds. The provider event marker and purchase update share a database transaction. The preview is independent of the original Node deployment. [Payment flow](PAYMENT_FLOW.md) · [Security](SECURITY_GUIDE.md) · [Deployment](DEPLOYMENT_GUIDE.md).

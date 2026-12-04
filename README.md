@@ -20,7 +20,7 @@ docker compose logs -f app
 
 Use PowerShell 7 for the commands above. For Windows PowerShell 5.1, generate each value with `$bytes = New-Object byte[] 32; $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes); [Convert]::ToBase64String($bytes); $rng.Dispose()`.
 
-Use one generated value for `POSTGRES_PASSWORD` and the other for `CARTIFY_JWT_SECRET`. Set an admin email and a unique password of at least 12 characters for first startup. Keep `.env` local and use a secure secret store when deploying. At startup, PostgreSQL runs Flyway's migration and Spring bootstraps the admin if configured. After the account is created, the two bootstrap variables can be cleared for subsequent starts.
+Use one generated value for `POSTGRES_PASSWORD` and the other for `CARTIFY_JWT_SECRET`. Set an admin email and a unique password of at least 12 characters for first startup. Keep `.env` local and use a secure secret store when deploying. At startup, Spring runs Flyway migrations against PostgreSQL and Spring bootstraps the admin if configured. After the account is created, the two bootstrap variables can be cleared for subsequent starts.
 
 - Storefront at [localhost:8080](http://localhost:8080/)
 - Admin login at [localhost:8080/admin/login.html](http://localhost:8080/admin/login.html)
@@ -52,7 +52,9 @@ To build and test, run `mvn -f spring-backend/pom.xml clean verify`. The integra
 | `CARTIFY_ADMIN_EMAIL` and `CARTIFY_ADMIN_PASSWORD` | Optional first-start admin credentials, supplied together |
 | `PORT` | Application HTTP port when running directly, defaults to `8080` |
 
-PostgreSQL starts with a new schema. MongoDB users, products, orders, and browser sessions require a separate data import and cutover. Card and UPI choices record the requested method with payment pending. The application has no live payment or refund gateway.
+PostgreSQL starts with a new schema. Use the [offline migration guide](docs/DATA_MIGRATION.md) to test an authorized export against a preview database. COD is available by default. Optional Razorpay test checkout needs `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` together. See [payment flow](docs/PAYMENT_FLOW.md) for currency, capture, refunds and webhooks.
+
+Open [readiness](http://localhost:8080/ready) to confirm the database connection. See the [Docker guide](docs/DOCKER_GUIDE.md), [security guide](docs/SECURITY_GUIDE.md), [CI guide](docs/CI_CD_GUIDE.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md), and [project status](docs/PROJECT_STATUS.md).
 
 See [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API reference](docs/API_REFERENCE.md), [project flows](docs/PROJECT_FLOW.md), [Spring Boot concepts](docs/SPRING_BOOT_CONCEPTS.md), [interview questions](docs/INTERVIEW_QUESTIONS.md), [learning roadmap](docs/LEARNING_ROADMAP.md), and [test report](docs/TEST_REPORT.md).
 

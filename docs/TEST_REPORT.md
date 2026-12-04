@@ -1,30 +1,31 @@
-# Test report
+# Cartify test report
 
-## Environment
+## Phase 2 local results
 
-Verification used Windows, Java 21.0.13.1, Maven 3.9.11 and a disposable PostgreSQL 16.14 database. The integration suite ran through the real Spring Security filter chain, Spring MVC, Flyway and Hibernate. It used a local PostgreSQL process through the documented test database variables. The PostgreSQL schema was validated at app startup. Docker Desktop was unavailable in this environment, so the Dockerfile and Compose configuration were reviewed without executing a container build.
+Windows, Java 21.0.13.1, Maven 3.9.11, PostgreSQL 16.14, Python 3.11 and Chrome. Tests used disposable local PostgreSQL databases and synthetic records.
 
-## Automated build and tests
+| Check | Result |
+|---|---|
+| `mvn -f spring-backend/pom.xml clean verify` | 13 passed, 0 failures, 0 errors, 0 skipped. Jar packaged. |
+| PostgreSQL/Spring MVC | 5 passed. Covers sign-up, authentication/roles and ownership, catalog search and pricing filters, cart, coupons, reviews, checkout and history, repeated checkout key, rollback, simultaneous last-item purchase, inventory restock, delivery and returns. |
+| Razorpay service, mocked provider | 4 passed. Covers provider-order reuse, ownership, forged signature and amount mismatch, webhook replay and event ordering, and refund retries. |
+| Coupon and auth limiter | 4 passed. Covers decimal rounding, limits and expiry, and peer counter reset. |
+| `python -m unittest discover -s migration -p 'test_*.py' -v` | 3 passed. Covers relationships, BCrypt preservation, duplicates, broken references and rollback of real PostgreSQL inserts. |
+| Frontend JavaScript parsing | 16 passed, including inline HTML scripts. |
 
-`mvn -f spring-backend/pom.xml clean verify` completed successfully. Seven tests ran, with zero failures, errors or skips.
+## Browser and infrastructure
 
-| Test suite | Checks | Result |
-|---|---|---|
-| `CouponServiceTest` | Decimal rounding and normalized codes, flat-discount cap and usage, expiry and exhaustion | 3 passed |
-| `CartifyApiTest` | Static storefront and OpenAPI, invalid UUID mapping, JWT and BCrypt, customer/admin catalog and checkout, coupon use, ownership, delivery and return approvals, inventory logs | Passed |
-| `CartifyApiTest` | Invalid quantities and coupon failure after stock changes, with no order committed and unchanged stock and logs | Passed |
-| `CartifyApiTest` | Concurrent last-item purchase and repeat cancellation, with one successful buyer and one stock conflict | Passed |
-| Frontend syntax | JavaScript files and inline HTML scripts parsed with Node.js | 15 passed |
+The packaged jar started against PostgreSQL and passed the Chrome smoke test. It verified admin login and category/product creation, customer registration, catalog search, cart and Cash on Delivery checkout, order history, status progression through delivery, a customer return request, and administrator approval. The smoke test reported no uncaught browser exceptions.
 
-Mockito runs as a Java agent in Surefire. An earlier Windows run stalled during dynamic attachment and the abandoned JVMs consumed connections on the disposable database. The successful run used the explicit agent and a restarted PostgreSQL process.
+Docker Desktop and WSL were unavailable on Windows. GitHub Actions ran the container checks on Linux. Run 47312194010 passed Maven, the PostgreSQL importer checks, Docker image build, Compose startup, HTTP readiness and the named-volume marker check after stopping and restarting Compose. [Successful CI run](https://github.com/thrinay296/cartify-ecommerce/actions/runs/47312194010).
 
-## Packaged runtime
+## Remaining verification
 
-The packaged jar started against PostgreSQL on Windows and served the original storefront and admin pages. A headless Chrome smoke test passed admin login and category/product creation, customer registration, catalog search, cart, checkout, order history, admin delivery, customer return submission, and admin approval. The browser reported no uncaught page errors.
+- Razorpay-hosted checkout, real delivery of signed test webhooks, and payment-method availability for USD require authorized Razorpay test credentials. The tests exercise the provider boundary with a mock.
+- An isolated hosted preview requires an authorized hosting workspace. Existing deployments and live data were outside the test environment.
+- Online per-item refunds require provider reconciliation. The automated full refund path applies to cancelled orders.
+- The local importer fixture is synthetic. A real data cutover still requires authorized exports, backups, reconciliation and an approved target.
 
-## Remaining scope
+## Phase 1 baseline
 
-- Existing MongoDB records and live production traffic were outside the verification environment. PostgreSQL starts with a new schema.
-- Card and UPI payment methods stay pending. Returns record manually completed refund status, and no payment gateway was part of the test.
-- Guest cart state remains in browser storage. The separately verified authenticated cart endpoints persist and clear carts in PostgreSQL.
-- Compose startup and image creation remain unverified here.
+The migration baseline at `c1b08a8` recorded 7 passing backend tests, 15 passing JavaScript syntax checks and a Chrome smoke test running the packaged app against PostgreSQL.

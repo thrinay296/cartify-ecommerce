@@ -27,3 +27,15 @@ Paths below are package-relative under `spring-backend/src/main/java/com/cartify
 | OpenAPI | `configuration/OpenApiConfig.java` | springdoc exposes MVC route metadata and an HTTP bearer auth scheme. |
 | Integration testing | `src/test/java/com/cartify/CartifyApiTest.java` | MockMvc goes through MVC and security while the application uses PostgreSQL and the real schema. |
 | Unit testing | `src/test/java/com/cartify/services/CouponServiceTest.java` | Mockito stands in for the repository while JUnit checks coupon behavior. |
+
+## Phase 2 concepts
+
+| Concept | Where to read | Cartify behavior |
+|---|---|---|
+| JDBC and readiness | controllers/ReadinessController.java | A JdbcTemplate query checks the same datasource used by JPA. A database outage becomes a 503 readiness result. |
+| Filter chain | security/SensitiveRateLimit.java | A OncePerRequestFilter checks bounded per-peer counters before authentication processing. |
+| HMAC and raw bodies | security/PaymentSignature.java, controllers/PaymentController.java | Java Mac computes SHA-256 HMAC. The webhook reads bounded original bytes and compares the signature in constant time. |
+| REST client and timeouts | services/RazorpayGateway.java | Spring RestClient sends an authenticated provider request using explicit connect and read deadlines. |
+| Payment consistency | services/PaymentService.java, repositories/PurchaseRepository.java | A transactional service locks the purchase and validates provider facts. A unique event key makes re-delivery safe. |
+| Idempotent checkout | services/OrderService.java, V2__payments.sql | An account lock and a composite uniqueness constraint ensure a repeated key cannot create a second order. |
+| Transactional import | migration/import_cartify.py | Parameterized inserts into a Flyway-managed database use a single psycopg transaction. Dry run rolls it back. |

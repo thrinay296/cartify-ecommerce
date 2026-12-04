@@ -50,3 +50,16 @@ Object and array responses retain the browser's expected keys, including UUIDs u
 - Coupon has `_id,code,discountType,discountValue,minOrderAmount,expiresAt,isActive,usageLimit,timesUsed`. Expiry is ISO 8601 UTC. A null expiry or limit removes that restriction on update.
 - Return has `_id,order,orderItemId,user,reason,comment,status,createdAt,updatedAt`. The `order` field contains its identifier. Review has `_id,product,user,userName,rating,comment,createdAt`.
 - The catalog defaults to page 1 and 12 items, with a maximum of 100 per page. `sort` supports `price_asc`, `price_desc` and `rating`; the default is newest. `paymentMethod` accepts `cod`, `card` and `upi`, with COD as the default. All payment records begin pending.
+
+## Phase 2 additions
+
+| Method and path | Access | Request or response |
+|---|---|---|
+| GET /ready (outside /api) | Public | Database readiness, 200 or 503 |
+| GET /payments/options | Public | `{online}` |
+| POST /payments/{id}/start | Owner | `{key,orderId,amount,currency}` for a pending online order |
+| POST /payments/{id}/confirm | Owner | `{paymentId,signature}`, returns `{status}` |
+| POST /payments/webhook | Razorpay signed request | Raw JSON plus event ID and signature headers, 204 |
+| POST /payments/{id}/refund | Admin | Returns refund status for a cancelled captured online order |
+
+`POST /orders` accepts an optional UUID `Idempotency-Key` header. The order payment status includes pending, failed, paid, cancelled, refund_pending and refunded.

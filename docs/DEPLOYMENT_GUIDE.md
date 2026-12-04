@@ -1,0 +1,12 @@
+# Deploy an isolated preview
+
+`render.yaml` declares a separate Docker web service and managed PostgreSQL instance on the free tier, selects `spring-boot-migration` and disables automatic deployment. Render's official documentation lists 15-minute idle suspension, 750 free compute hours per workspace each month and 30-day expiry for free PostgreSQL. Treat the free blueprint as a temporary interview demo. [Render free limits](https://render.com/docs/free) · [Docker hosting](https://render.com/hosting/docker)
+
+1. In your authorized Render workspace, check the available free database slot and quota. Select a new preview service/database rather than the existing Express service. Review and accept the independent Blueprint only if both resources are free.
+2. Supply the preview database's internal host and port in `DATABASE_URL` as a JDBC URL, for example `jdbc:postgresql://INTERNAL_HOST:5432/cartify`. The blueprint supplies its database user and password. Set a new random Base64 `CARTIFY_JWT_SECRET`, optional admin bootstrap values, and only authorized Razorpay test values. Review database access settings before provisioning.
+3. After deployment, verify `/ready`, load the storefront, and complete a temporary customer and admin walkthrough. Use a synthetic dataset. Verify Razorpay test webhooks only after the provider account and public HTTPS URL are available.
+4. Keep the old Express app and MongoDB deployment in place. Roll back the independent preview through the Render dashboard and restore PostgreSQL from a verified backup if a database change requires it.
+
+A deployment URL is only available after successful provisioning. This repository contains configuration for a preview. See [project status](PROJECT_STATUS.md) for the current deployment state.
+
+**Interview question.** Why use an external managed database? Render's app filesystem is ephemeral. PostgreSQL must survive container and service restarts independently.
