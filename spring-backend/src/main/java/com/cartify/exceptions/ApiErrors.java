@@ -49,7 +49,7 @@ public class ApiErrors {
         if (error instanceof ErrorResponse problem) {
             return response(problem.getStatusCode(), "Request could not be processed");
         }
-        LOG.error("Unexpected API failure", error);
+        LOG.error("Unexpected API failure ({})", error.getClass().getSimpleName());
         return response(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
     }
 
