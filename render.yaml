@@ -7,6 +7,8 @@ services:
     autoDeployTrigger: "off"
     healthCheckPath: /ready
     envVars:
+      - key: CARTIFY_DEMO_CATALOG
+        value: "true"
       - key: RENDER_POSTGRES_URL
         fromDatabase:
           name: cartify-spring-preview-db
