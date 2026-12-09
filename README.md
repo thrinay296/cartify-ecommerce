@@ -1,13 +1,49 @@
-# Cartify
+# Cartify | Java e-commerce storefront
 
-Cartify is an e-commerce storefront with a Java 21 Spring Boot API and PostgreSQL. The browser UI is the original multipage HTML, CSS, and JavaScript. The Java application serves those files and the API from the same origin. The original Express and MongoDB code is in `backend/`.
+Cartify lets customers browse products, manage a cart, place cash-on-delivery orders, and follow their orders through delivery or cancellation. Admins manage products, stock, fulfillment, and returns from the same application.
+
+[Live Java preview](https://cartify-spring-preview.onrender.com/) · [API documentation](https://cartify-spring-preview.onrender.com/swagger-ui/index.html) · [Database readiness](https://cartify-spring-preview.onrender.com/ready) · [Verified CI run](https://github.com/thrinay296/cartify-ecommerce/actions/runs/48278378338)
+
+## Stack
+
+- Java 21, Spring Boot, Spring MVC, Spring Security and JWT
+- Spring Data JPA, Hibernate, PostgreSQL and Flyway
+- HTML, CSS and vanilla JavaScript served by Spring Boot
+- JUnit, Mockito, Spring MockMvc, Testcontainers, Maven, Docker Compose and GitHub Actions
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["Storefront and admin pages"] -->|"HTTPS / JSON"| Spring["Spring Boot"]
+    Spring --> Security["Spring Security and JWT"]
+    Security --> MVC["REST controllers"]
+    MVC --> Services["Transactional services"]
+    Services --> Repositories["JPA repositories"]
+    Repositories --> Postgres[("PostgreSQL")]
+    Flyway["Flyway migrations"] --> Postgres
+```
+
+Spring serves the storefront and API from the same origin. Checkout calculates totals on the server and locks product rows in a consistent order before checking and decrementing stock. If checkout cannot complete, PostgreSQL rolls the transaction back. Cancellation locks the order and restores stock in the same transaction. Repeated cancellations return the existing result.
+
+See the [architecture](docs/ARCHITECTURE.md), [database schema](docs/DATABASE.md), [API reference](docs/API_REFERENCE.md), [request flows](docs/PROJECT_FLOW.md), and [payment flow](docs/PAYMENT_FLOW.md).
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `spring-backend/` | Java application, Flyway SQL, Maven build and tests |
+| `frontend/` | Customer storefront and admin pages |
+| `migration/` | Offline importer for authorized MongoDB exports |
+| `docs/` | Technical guides and interview preparation |
+| `backend/` | Original Express implementation retained during migration |
 
 ## Run on Windows with Docker Desktop
 
 Install Docker Desktop with Linux containers enabled. In PowerShell, clone the migration branch and open the project:
 
 ```powershell
-git clone --branch spring-boot-migration https://github.com/thrinay296/cartify-ecommerce.git
+git clone --branch cartify-java-portfolio https://github.com/thrinay296/cartify-ecommerce.git
 cd cartify-ecommerce
 Copy-Item .env.example .env
 # Generate separate values and paste them into .env using a local editor.
@@ -27,7 +63,7 @@ Use one generated value for `POSTGRES_PASSWORD` and the other for `CARTIFY_JWT_S
 - Swagger UI at [localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
 - API health at [localhost:8080/api/health](http://localhost:8080/api/health)
 
-The catalog starts empty. Sign in as admin, create a category, then add a product with stock. Register a separate customer account to exercise checkout and returns. Stop the services with `docker compose down`. The named database volume persists between starts.
+Local Compose starts with an empty catalog. The isolated Render preview seeds four synthetic products. Sign in as admin, create a category, then add a product with stock. Register a separate customer account to exercise checkout and returns. Stop the services with `docker compose down`. The named database volume persists between starts.
 
 ## Run directly with Java and PostgreSQL
 
@@ -57,6 +93,14 @@ PostgreSQL starts with a new schema. Use the [offline migration guide](docs/DATA
 Open [readiness](http://localhost:8080/ready) to confirm the database connection. See the [Docker guide](docs/DOCKER_GUIDE.md), [security guide](docs/SECURITY_GUIDE.md), [CI guide](docs/CI_CD_GUIDE.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md), and [project status](docs/PROJECT_STATUS.md).
 
 See [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API reference](docs/API_REFERENCE.md), [project flows](docs/PROJECT_FLOW.md), [Spring Boot concepts](docs/SPRING_BOOT_CONCEPTS.md), [interview questions](docs/INTERVIEW_QUESTIONS.md), [learning roadmap](docs/LEARNING_ROADMAP.md), and [test report](docs/TEST_REPORT.md).
+
+## Verification and limitations
+
+- Maven clean verify passed with 15 tests, including seven PostgreSQL-backed API tests.
+- GitHub Actions verified the Maven build, importer, Docker image, Compose readiness and PostgreSQL volume persistence.
+- The public Render preview passed browser checks for registration, catalog search, product details, cart, COD checkout, order history and customer cancellation.
+- Razorpay service tests use a mocked provider. Hosted test checkout and webhook delivery require authorized test credentials.
+- Render's free preview can take time to wake, and its free PostgreSQL database expires 30 days after creation. See [Render’s free-tier limits](https://render.com/docs/free).
 
 ## License
 
