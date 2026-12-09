@@ -7,6 +7,6 @@
 3. After deployment, verify `/ready`, load the storefront, and complete a temporary customer and admin walkthrough. Use a synthetic dataset. Verify Razorpay test webhooks only after the provider account and public HTTPS URL are available.
 4. Keep the old Express app and MongoDB deployment in place. Roll back the independent preview through the Render dashboard and restore PostgreSQL from a verified backup if a database change requires it.
 
-A deployment URL is only available after successful provisioning. This repository contains configuration for a preview. See [project status](PROJECT_STATUS.md) for the current deployment state.
+The [Singapore Java preview](https://cartify-spring-preview.onrender.com/) is live. Check [readiness](https://cartify-spring-preview.onrender.com/ready) for database connectivity and [project status](PROJECT_STATUS.md) for verified workflows and limitations.
 
 **Interview question.** Why use an external managed database? Render's app filesystem is ephemeral. PostgreSQL must survive container and service restarts independently.
