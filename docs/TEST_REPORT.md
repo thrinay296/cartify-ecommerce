@@ -2,7 +2,7 @@
 
 ## Java preview verification
 
-The isolated Singapore Render preview was deployed from `338f1fd`. It uses the free Docker web service and its own managed PostgreSQL instance, with synthetic catalog data.
+The isolated Singapore Render preview was initially deployed from `338f1fd` and successfully redeployed from `565efbb`. All four catalog records retained their original creation timestamps across that redeploy. It uses the free Docker web service and its own managed PostgreSQL instance, with synthetic catalog data.
 
 | Check | Result |
 |---|---|
@@ -10,7 +10,7 @@ The isolated Singapore Render preview was deployed from `338f1fd`. It uses the f
 | PostgreSQL concurrency | Last-item race and overlapping baskets passed. The tests checked the resulting inventory and order count. |
 | Customer cancellation | Owners could cancel eligible COD orders. Another customer received 403, and repeating the request restored stock only once. |
 | Importer | Three tests passed locally, including dry-run rollback against PostgreSQL. |
-| GitHub Actions | Passed Maven, the importer and Docker Compose checks, including its volume persistence probe. [CI run](https://github.com/thrinay296/cartify-ecommerce/actions/runs/48278378338) |
+| GitHub Actions | Passed Maven, the importer and Docker Compose checks, including its volume persistence probe. [CI run](https://github.com/thrinay296/cartify-ecommerce/actions/runs/48280260033) |
 | Public HTTPS | Readiness and OpenAPI returned 200. Chrome verified product browsing, search, category filtering, product details, registration, logout and login, cart quantity updates, COD checkout, history and cancellation. The mobile viewport showed no horizontal overflow. |
 | Admin | The full local browser smoke test passed. Authorized public admin login and workflow verification are pending. |
 | Razorpay | Service tests passed against a mocked provider. Hosted checkout and webhook delivery require authorized test credentials. |
