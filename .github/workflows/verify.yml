@@ -1,7 +1,7 @@
 name: Verify Cartify
 on:
   push:
-    branches: [spring-boot-migration]
+    branches: [main, spring-boot-migration]
   pull_request:
 permissions:
   contents: read

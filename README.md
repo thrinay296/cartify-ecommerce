@@ -28,6 +28,8 @@ Spring serves the storefront and API from the same origin. Checkout calculates t
 
 See the [architecture](docs/ARCHITECTURE.md), [database schema](docs/DATABASE.md), [API reference](docs/API_REFERENCE.md), [request flows](docs/PROJECT_FLOW.md), and [payment flow](docs/PAYMENT_FLOW.md).
 
+The original Express and MongoDB implementation is preserved on the [MERN backup branch](https://github.com/thrinay296/cartify-ecommerce/tree/backup/mern-before-java-migration).
+
 ## Project layout
 
 | Path | Contents |
@@ -36,7 +38,6 @@ See the [architecture](docs/ARCHITECTURE.md), [database schema](docs/DATABASE.md
 | `frontend/` | Customer storefront and admin pages |
 | `migration/` | Offline importer for authorized MongoDB exports |
 | `docs/` | Technical guides and interview preparation |
-| `backend/` | Original Express implementation retained during migration |
 
 ## Run on Windows with Docker Desktop
 

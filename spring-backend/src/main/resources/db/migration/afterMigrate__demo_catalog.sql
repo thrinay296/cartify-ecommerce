@@ -36,4 +36,3 @@ begin
     select gen_random_uuid(), now(), now(), id, stock, 'demo-catalog' from inserted;
 end
 $catalog$;
-

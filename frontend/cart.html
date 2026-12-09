@@ -49,16 +49,16 @@ function renderCartPage() {
     <tr>
       <td>
         <div class="cart-item-info">
-          <img src="${imageSrc(item.image, "https://placehold.co/60x60")}" class="cart-item-img">
+          <img src="${imageSrc(item.image, "https://placehold.co/60x60")}" class="cart-item-img" alt="">
           <div>${escapeHtml(item.name)}</div>
         </div>
       </td>
       <td>$${item.price.toFixed(2)}</td>
       <td>
         <div class="qty-control">
-          <button type="button" data-minus="${item.productId}">-</button>
-          <input type="number" value="${item.quantity}" min="1" max="${item.stock}" data-qty="${item.productId}">
-          <button type="button" data-plus="${item.productId}">+</button>
+          <button type="button" aria-label="Decrease quantity" data-minus="${item.productId}">-</button>
+          <input type="number" aria-label="Quantity" value="${item.quantity}" min="1" max="${Math.min(item.stock, MAX_LINE_QUANTITY)}" data-qty="${item.productId}">
+          <button type="button" aria-label="Increase quantity" data-plus="${item.productId}">+</button>
         </div>
       </td>
       <td>$${(item.price * item.quantity).toFixed(2)}</td>
