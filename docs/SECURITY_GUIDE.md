@@ -6,7 +6,3 @@
 - `Requests` and `PaymentController` validate inputs. Payment webhook reads have a fixed size cap. Repository JPQL and importer inserts use bound parameters. PostgreSQL constraints and transactional locks prevent negative stock, duplicate checkout keys and duplicate captured payment references.
 - The storefront and API are served from the same origin. No cross-origin allow-list is configured. Existing HTML templates escape data and constrain image URLs. The Content Security Policy permits the named Checkout script and its frame and retains inline script/style support for the original storefront. The JWT remains available to JavaScript in local storage.
 - Provider error bodies, unexpected exception details and PostgreSQL diagnostic details are omitted from app logs. Exception types and sanitized HTTP messages support diagnosis without including customer data. Infrastructure access logs still need a retention and redaction policy.
-
-**Interview question.** Why use a transaction and a unique constraint for webhook delivery? The constraint decides whether the event is new even under concurrency. The transaction ensures a failed update also rolls back the event marker so the provider can retry.
-
-**Interview question.** Why disable cross-origin access and avoid trusting forwarded headers? This deployment needs same-origin requests only. Trusting user-supplied forwarding headers would let a caller cycle arbitrary rate-limit identities.

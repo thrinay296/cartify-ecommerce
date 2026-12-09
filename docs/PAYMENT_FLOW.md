@@ -11,6 +11,5 @@ Cash on Delivery remains the default. To enable the online flow in a sandbox, su
 
 `V2__payments.sql` adds purchase payment state and the event table. `RazorpayGateway` isolates provider HTTP calls and uses bounded timeouts. `PaymentServiceTest` runs with a mocked provider; Razorpay-hosted Checkout and delivery require authorized test credentials.
 
-**Interview question.** Why verify both a signature and capture? HMAC proves message authenticity. Capture and amount checks prove the provider settled the matching amount for this order. A frontend callback alone cannot start fulfillment.
 
 Official references [Checkout integration](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps) · [Webhook verification](https://razorpay.com/docs/webhooks/validate-test) · [Refund API](https://razorpay.com/docs/api/refunds/create-normal).

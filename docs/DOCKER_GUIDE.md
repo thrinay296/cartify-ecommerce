@@ -17,6 +17,5 @@ The Maven stage packages Java plus the original storefront. The JRE stage runs t
 
 The `cartify_data` named volume survives normal `docker compose down`. Back up before intentional removal. The CI workflow verifies persistence by writing a disposable marker before stopping and reading it after restarting. PostgreSQL's port remains internal to Compose.
 
-**Interview question.** How is readiness different from liveness? A process can be alive and unable to serve orders. Readiness checks a database connection, which is required to serve traffic.
 
 Local Docker execution is blocked in the current Windows environment because Docker Desktop and the WSL Linux subsystem are missing. Check the latest [test report](TEST_REPORT.md) for CI results.

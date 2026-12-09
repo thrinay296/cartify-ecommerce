@@ -4,7 +4,7 @@ Cartify lets customers browse products, manage a cart and saved shipping address
 
 [Live Java preview](https://cartify-spring-preview.onrender.com/) · [API documentation](https://cartify-spring-preview.onrender.com/swagger-ui/index.html) · [Database readiness](https://cartify-spring-preview.onrender.com/ready) · [Verified CI run](https://github.com/thrinay296/cartify-ecommerce/actions/runs/48292688610)
 
-## Demo
+## Screenshots
 
 ![Cartify preview homepage](docs/screenshots/cartify-homepage.jpg)
 
@@ -43,7 +43,7 @@ The original Express and MongoDB implementation is preserved on the [MERN backup
 | `spring-backend/` | Java application, Flyway SQL, Maven build and tests |
 | `frontend/` | Customer storefront and admin pages |
 | `migration/` | Offline importer for authorized MongoDB exports |
-| `docs/` | Technical guides and interview preparation |
+| `docs/` | Architecture, API, database, and deployment documentation |
 
 ## Run on Windows with Docker Desktop
 
@@ -99,7 +99,7 @@ PostgreSQL starts with a new schema. Use the [offline migration guide](docs/DATA
 
 Open [readiness](http://localhost:8080/ready) to confirm the database connection. See the [Docker guide](docs/DOCKER_GUIDE.md), [security guide](docs/SECURITY_GUIDE.md), [CI guide](docs/CI_CD_GUIDE.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md), and [project status](docs/PROJECT_STATUS.md).
 
-See [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API reference](docs/API_REFERENCE.md), [project flows](docs/PROJECT_FLOW.md), [Spring Boot concepts](docs/SPRING_BOOT_CONCEPTS.md), [interview questions](docs/INTERVIEW_QUESTIONS.md), [learning roadmap](docs/LEARNING_ROADMAP.md), and [test report](docs/TEST_REPORT.md).
+See [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API reference](docs/API_REFERENCE.md), [project flows](docs/PROJECT_FLOW.md), and [test report](docs/TEST_REPORT.md).
 
 ## Verification and limitations
 
@@ -111,4 +111,4 @@ See [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API ref
 
 ## License
 
-MIT. The original project is available for learning and portfolio use.
+MIT.
