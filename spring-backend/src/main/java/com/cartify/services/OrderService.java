@@ -71,9 +71,7 @@ public class OrderService {
         purchase.discountAmount = applied.amount();
         purchase.shippingPrice = purchase.itemsPrice.compareTo(FREE_SHIPPING) >= 0 ? BigDecimal.ZERO : SHIPPING_FEE;
         purchase.totalPrice = purchase.itemsPrice.subtract(purchase.discountAmount).add(purchase.shippingPrice);
-        var address = input.shippingAddress();
-        purchase.shippingAddress = new Address(address.fullName(), address.phone(), address.line1(), address.line2(),
-                address.city(), address.state(), address.postalCode(), address.country());
+        purchase.shippingAddress = AddressService.address(input.shippingAddress());
         addHistory(purchase, "Order placed");
         purchases.saveAndFlush(purchase);
         cart.clear(account);

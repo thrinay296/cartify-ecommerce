@@ -32,6 +32,7 @@ function renderSummary() {
 document.addEventListener('DOMContentLoaded', () => {
   requireAuth();
   renderAuthHeader();
+  loadSavedAddresses();
   updateCartBadge();
 
   if (getCartItems().length === 0) {
@@ -122,3 +123,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+async function loadSavedAddresses() {
+  if (!isLoggedIn()) return;
+  const select = document.getElementById('saved-address');
+  try {
+    const entries = await apiFetch('/addresses', { auth: true });
+    if (!entries.length) return;
+    for (const { id, address } of entries) {
+      select.add(new Option(`${address.fullName} · ${address.line1}, ${address.city}`, id));
+    }
+    select.addEventListener('change', () => {
+      const entry = entries.find(item => item.id === select.value);
+      if (!entry) return;
+      for (const [field, value] of Object.entries(entry.address)) {
+        document.getElementById(field).value = value ?? '';
+      }
+    });
+    document.getElementById('saved-address-group').hidden = false;
+  } catch {
+    // Checkout with a manually entered address remains available.
+  }
+}

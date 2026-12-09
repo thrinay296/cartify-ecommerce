@@ -26,6 +26,10 @@
     <form id="checkout-form">
       <div class="panel">
         <h3 style="margin-bottom:14px;">Shipping Address</h3>
+        <div class="form-group" id="saved-address-group" hidden>
+          <label for="saved-address">Use a saved address</label>
+          <select id="saved-address"><option value="">Enter an address</option></select>
+        </div>
         <div class="form-group">
           <label>Full Name</label>
           <input type="text" id="fullName" required>

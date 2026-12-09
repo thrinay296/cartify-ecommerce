@@ -12,7 +12,7 @@ The isolated Singapore Render preview was initially deployed from `338f1fd` and 
 | Importer | Three tests passed locally, including dry-run rollback against PostgreSQL. |
 | GitHub Actions | Passed Maven, the importer and Docker Compose checks, including its volume persistence probe. [CI run](https://github.com/thrinay296/cartify-ecommerce/actions/runs/48280260033) |
 | Public HTTPS | Readiness and OpenAPI returned 200. Chrome verified product browsing, search, category filtering, product details, registration, logout and login, cart quantity updates, COD checkout, history and cancellation. The mobile viewport showed no horizontal overflow. |
-| Admin | The full local browser smoke test passed. Authorized public admin login and workflow verification are pending. |
+| Admin | The local and hosted workflows passed. The hosted test used the authorized admin session to create a category and product, edit stock, cancel one order, fulfill another and complete a synthetic COD return. Both cancellation and the completed return restored stock. A regular customer received HTTP 403 on the admin order listing. |
 | Razorpay | Service tests passed against a mocked provider. Hosted checkout and webhook delivery require authorized test credentials. |
 
 ## Phase 2 local results

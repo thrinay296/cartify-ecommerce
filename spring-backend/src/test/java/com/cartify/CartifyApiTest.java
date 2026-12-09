@@ -53,6 +53,32 @@ class CartifyApiTest {
     }
 
     @Test
+    void profilesAndSavedAddressesArePrivateAndWritable() throws Exception {
+        String owner = customer();
+        String other = customer();
+        assertEquals("Updated Shopper", call("PUT", "/api/auth/me", owner,
+                object("name", "Updated Shopper"), 200).path("name").asText());
+        assertEquals("Customer", call("GET", "/api/auth/me", other, null, 200).path("name").asText());
+        call("PUT", "/api/auth/me", owner, object("name", " "), 400);
+        call("GET", "/api/addresses", null, null, 401);
+        call("POST", "/api/addresses", owner, object("city", "Test City"), 400);
+        var saved = call("POST", "/api/addresses", owner, ADDRESS, 201);
+        String addressId = saved.path("id").asText();
+        assertFalse(addressId.isBlank());
+        String path = "/api/addresses/" + addressId;
+        assertEquals(0, call("GET", "/api/addresses", other, null, 200).size());
+        call("PUT", path, other, ADDRESS, 404);
+        call("DELETE", path, other, null, 404);
+        var updated = new LinkedHashMap<>(ADDRESS);
+        updated.put("line2", "Unit 4");
+        call("PUT", path, owner, updated, 200);
+        var owned = call("GET", "/api/addresses", owner, null, 200);
+        assertEquals("Unit 4", owned.get(0).path("address").path("line2").asText());
+        call("DELETE", path, owner, null, 204);
+        assertEquals(0, call("GET", "/api/addresses", owner, null, 200).size());
+    }
+
+    @Test
     void storefrontAndOpenApiAreServed() throws Exception {
         call("GET", "/api/products/invalid-id", null, null, 400);
         var page = mvc.perform(MockMvcRequestBuilders.get("/index.html")).andReturn().getResponse();

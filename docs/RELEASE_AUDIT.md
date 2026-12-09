@@ -17,7 +17,7 @@ Spring Boot 3.5.16 is the final open-source release in its line. The scan also i
 
 ## Outstanding verification
 
-- Run the hosted admin journey using an authorized preview administrator. The admin flow passed locally.
+- The hosted admin journey passed with an authorized preview administrator. See the [test report](TEST_REPORT.md).
 - Run hosted Razorpay test checkout, capture and webhook verification with authorized test credentials. Provider-mocked service tests passed. Unpaid online reservations can be cancelled by an admin, with no scheduled expiry. Full-order cancellation refunds and per-item refund reconciliation are separate workflows.
-- The profile read endpoint and checkout shipping snapshot are available. Customer profile editing and a reusable address book still need implementation.
+- Customer profile editing and saved shipping addresses are implemented on the review branch. Verify them on the hosted preview before approval.
 - Confirm the supported dependency upgrade, finish the complete manual audit, and review the final draft before approving a merge. After that merge, repeat the public deployment checks.

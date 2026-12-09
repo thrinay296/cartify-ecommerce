@@ -26,4 +26,11 @@ public class AuthController {
     @GetMapping("/me")
     @SecurityRequirement(name = "bearerAuth")
     public Map<String, Object> me(@AuthenticationPrincipal UUID account) { return service.profile(account); }
+
+    @PutMapping("/me")
+    @SecurityRequirement(name = "bearerAuth")
+    public Map<String, Object> updateProfile(@AuthenticationPrincipal UUID account,
+                                             @Valid @RequestBody Profile input) {
+        return service.updateProfile(account, input);
+    }
 }

@@ -61,6 +61,7 @@ function renderAuthHeader() {
   if (user) {
     authArea.innerHTML = `
       <span class="nav-user">Hi, ${escapeHtml(user.name.split(' ')[0])}</span>
+      <a href="/account.html" class="nav-link">Account</a>
       <a href="/orders.html" class="nav-link">My Orders</a>
       <button id="logout-btn" class="nav-link nav-link-btn">Logout</button>
     `;

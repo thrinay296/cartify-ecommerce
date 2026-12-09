@@ -15,6 +15,7 @@ public final class Requests {
                                @NotBlank @Size(min = 6, max = 72) String password) {}
     public record Login(@NotBlank @Email @Size(max = 254) String email,
                         @NotBlank @Size(max = 72) String password) {}
+    public record Profile(@NotBlank @Size(max = 120) String name) {}
     public record CategoryInput(@Size(min = 1, max = 120) String name,
                                 @Size(max = 4000) String description, @Size(max = 2048) String image) {}
     public record ProductInput(@Size(min = 1, max = 200) String name,

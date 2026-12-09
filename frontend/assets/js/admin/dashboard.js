@@ -12,13 +12,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       apiFetch('/returns?status=pending', { auth: true })
     ]);
 
-    const revenue = orders.reduce((sum, o) => sum + o.totalPrice, 0);
+    const orderValue = orders.reduce((sum, o) => sum + o.totalPrice, 0);
 
     const statCards = document.querySelectorAll('.stat-card .value');
     statCards[0].textContent = productsData.total;
     statCards[1].textContent = orders.length;
     statCards[2].textContent = returns.length;
-    statCards[3].textContent = `$${revenue.toFixed(2)}`;
+    statCards[3].textContent = `$${orderValue.toFixed(2)}`;
 
     const recent = orders.slice(0, 8);
     document.getElementById('recent-orders').innerHTML = recent.length ? `

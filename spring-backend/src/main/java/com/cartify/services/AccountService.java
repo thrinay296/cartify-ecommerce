@@ -50,6 +50,13 @@ public class AccountService {
     }
 
     @Transactional
+    public Map<String, Object> updateProfile(UUID id, Profile input) {
+        Account account = accounts.lock(id).orElseThrow(() -> ApiException.missing("Account"));
+        account.name = required(input.name(), "Name");
+        return view(account);
+    }
+
+    @Transactional
     public void bootstrapAdmin(String email, String password) {
         if (email.isBlank() && password.isBlank()) return;
         if (email.isBlank() || !email.matches("[^\\s@]+@[^\\s@]+") || email.length() > 254 || password.length() < 12) {

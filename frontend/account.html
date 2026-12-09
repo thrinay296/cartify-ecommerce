@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account — Cartify</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">Cart<span>ify</span></a>
+      <nav class="nav-links"><span id="auth-area"></span></nav>
+    </div>
+  </header>
+  <main class="container section">
+    <h1 class="section-title">My Account</h1>
+    <p id="account-status" role="status"></p>
+    <form id="profile-form" class="panel">
+      <h2>Profile</h2>
+      <div class="form-group"><label for="name">Name</label><input id="name" name="name" required maxlength="120"></div>
+      <div class="form-group"><label for="email">Email</label><input id="email" type="email" readonly></div>
+      <button class="btn btn-primary" disabled>Save name</button>
+    </form>
+    <section class="panel" aria-labelledby="addresses-title">
+      <h2 id="addresses-title">Saved shipping addresses</h2>
+      <div id="address-list"><p class="loading">Loading addresses…</p></div>
+      <form id="address-form" hidden>
+        <h3 id="address-title">Add an address</h3>
+        <div class="form-group"><label for="fullName">Full name</label><input id="fullName" name="fullName" required maxlength="120"></div>
+        <div class="form-group"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" required maxlength="40"></div>
+        <div class="form-group"><label for="line1">Address line 1</label><input id="line1" name="line1" required maxlength="250"></div>
+        <div class="form-group"><label for="line2">Address line 2 (optional)</label><input id="line2" name="line2" maxlength="250"></div>
+        <div class="form-row">
+          <div class="form-group"><label for="city">City</label><input id="city" name="city" required maxlength="120"></div>
+          <div class="form-group"><label for="state">State</label><input id="state" name="state" required maxlength="120"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="postalCode">Postal code</label><input id="postalCode" name="postalCode" required maxlength="30"></div>
+          <div class="form-group"><label for="country">Country</label><input id="country" name="country" required maxlength="120"></div>
+        </div>
+        <button class="btn btn-primary">Save address</button>
+        <button type="button" id="reset-address" class="btn btn-outline">Clear form</button>
+      </form>
+    </section>
+  </main>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/account.js"></script>
+</body>
+</html>
