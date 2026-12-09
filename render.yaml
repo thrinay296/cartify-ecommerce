@@ -7,10 +7,10 @@ services:
     autoDeployTrigger: "off"
     healthCheckPath: /ready
     envVars:
-      - key: POSTGRES_HOST
+      - key: RENDER_POSTGRES_URL
         fromDatabase:
           name: cartify-spring-preview-db
-          property: host
+          property: connectionString
       - key: POSTGRES_USER
         fromDatabase:
           name: cartify-spring-preview-db
@@ -20,7 +20,7 @@ services:
           name: cartify-spring-preview-db
           property: password
       - key: CARTIFY_JWT_SECRET
-        sync: false
+        generateValue: true
 databases:
   - name: cartify-spring-preview-db
     region: singapore
