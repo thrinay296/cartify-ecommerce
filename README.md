@@ -2,11 +2,17 @@
 
 Cartify lets customers browse products, manage a cart and saved shipping addresses, place cash-on-delivery orders, and follow their orders through delivery or cancellation. Admins manage products, stock, fulfillment, and returns from the same application.
 
-[Live Java preview](https://cartify-spring-preview.onrender.com/) · [API documentation](https://cartify-spring-preview.onrender.com/swagger-ui/index.html) · [Database readiness](https://cartify-spring-preview.onrender.com/ready) · [Verified CI run](https://github.com/thrinay296/cartify-ecommerce/actions/runs/48280260033)
+[Live Java preview](https://cartify-spring-preview.onrender.com/) · [API documentation](https://cartify-spring-preview.onrender.com/swagger-ui/index.html) · [Database readiness](https://cartify-spring-preview.onrender.com/ready) · [Verified CI run](https://github.com/thrinay296/cartify-ecommerce/actions/runs/48292688610)
+
+## Demo
+
+![Cartify preview homepage](docs/screenshots/cartify-homepage.jpg)
+
+[Catalog search](docs/screenshots/cartify-catalog-search.jpg) · [Shopping cart](docs/screenshots/cartify-cart.jpg) · [Admin dashboard with local synthetic data](docs/screenshots/cartify-admin-dashboard.jpg)
 
 ## Stack
 
-- Java 21, Spring Boot, Spring MVC, Spring Security and JWT
+- Java 21, Spring Boot 4.1.3, Spring MVC, Spring Security and JWT
 - Spring Data JPA, Hibernate, PostgreSQL and Flyway
 - HTML, CSS and vanilla JavaScript served by Spring Boot
 - JUnit, Mockito, Spring MockMvc, Testcontainers, Maven, Docker Compose and GitHub Actions
@@ -97,7 +103,7 @@ See [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API ref
 
 ## Verification and limitations
 
-- Maven clean verify passed with 15 tests, including seven PostgreSQL-backed API tests.
+- Maven clean verify passed with 17 tests, including nine PostgreSQL-backed API tests.
 - GitHub Actions verified the Maven build, importer, Docker image, Compose readiness and PostgreSQL volume persistence.
 - The public Render preview passed browser checks for registration, catalog search, product details, cart, COD checkout, order history and customer cancellation.
 - Razorpay service tests use a mocked provider. Hosted test checkout and webhook delivery require authorized test credentials.
