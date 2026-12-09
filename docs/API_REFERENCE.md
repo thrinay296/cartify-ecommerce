@@ -27,6 +27,7 @@ Object and array responses retain the browser's expected keys, including UUIDs u
 | POST /orders | Signed in | `{items:[{product,quantity}],shippingAddress,paymentMethod?,couponCode?}` | 201 order |
 | GET /orders/mine | Signed in | — | Order array owned by caller |
 | GET /orders/{id} | Owner or admin | — | Order |
+| PUT /orders/{id}/cancel | Owner | — | Cancels a pending cash-on-delivery order and restores stock once. Repeating the request returns the cancelled order. |
 | GET /orders | Admin | — | Order array with customer identity summaries |
 | PUT /orders/{id}/status | Admin | `{status,note?}` | Updated order |
 | POST /coupons/validate | Signed in | `{code,orderTotal}` | `{valid,code,discountAmount}` |
