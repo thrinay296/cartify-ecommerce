@@ -40,6 +40,11 @@ public class OrderController {
         return service.get(id, account, admin(authentication));
     }
 
+    @PutMapping("/{id}/cancel")
+    public Map<String, Object> cancel(@PathVariable UUID id, @AuthenticationPrincipal UUID account) {
+        return service.cancel(id, account);
+    }
+
     @PutMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
     public Map<String, Object> status(@PathVariable UUID id, @Valid @RequestBody Status input) {
