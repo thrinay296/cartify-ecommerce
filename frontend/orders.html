@@ -62,7 +62,9 @@ async function loadOrders() {
         `).join('')}
         <div class="flex-between mt-20">
           <span style="font-size:0.85rem;color:var(--text-muted);">Payment: ${order.payment.method.toUpperCase()} (${order.payment.status})</span>
-          <strong>Total: ${order.totalPrice.toFixed(2)}</strong>
+          <strong>Total: $${order.totalPrice.toFixed(2)}</strong>
+          ${order.status === 'pending' && order.payment.method === 'cod'
+            ? `<button class="btn btn-outline btn-sm" type="button" data-cancel-order="${order._id}">Cancel order</button>` : ''}
           ${order.status === 'pending' && order.payment.method !== 'cod' &&
              ['pending', 'failed'].includes(order.payment.status)
             ? `<button class="btn btn-primary btn-sm" data-pay-order="${order._id}">Open test checkout</button>` : ''}
@@ -76,6 +78,9 @@ async function loadOrders() {
       </div>
     `).join('');
 
+    list.querySelectorAll('[data-cancel-order]').forEach(button => {
+      button.addEventListener('click', () => cancelOrder(button));
+    });
     list.querySelectorAll('[data-pay-order]').forEach(button => {
       button.addEventListener('click', () => openTestCheckout(button));
     });
@@ -84,6 +89,20 @@ async function loadOrders() {
     });
   } catch (err) {
     list.innerHTML = `<p class="empty-state">Could not load orders: ${escapeHtml(err.message)}</p>`;
+  }
+}
+
+async function cancelOrder(button) {
+  if (!confirm('Cancel this order?')) return;
+  const alert = document.getElementById('orders-alert');
+  button.disabled = true;
+  try {
+    await apiFetch(`/orders/${button.dataset.cancelOrder}/cancel`, { method: 'PUT', auth: true });
+    alert.innerHTML = '<div class="alert alert-success" role="status">Order cancelled.</div>';
+    await loadOrders();
+  } catch (err) {
+    alert.innerHTML = `<div class="alert alert-error" role="alert">${escapeHtml(err.message)}</div>`;
+    button.disabled = false;
   }
 }
 
