@@ -13,11 +13,11 @@
 
 The packaged JAR was checked against OSV. The dependency update raises Jackson, Commons Lang, Log4j API, Tomcat and PostgreSQL JDBC to versions that returned no matches in the package-specific follow-up query. The full package scan and CI must be repeated after dependency resolution.
 
-Spring Boot 3.5.16 is the final open-source release in its line. The scan also identified advisories on Spring Framework 6.2.19. The application uses JSON REST controllers and static HTML rather than Spring MVC SSE fragment rendering or XSLT views. The presence of an advisory does not establish reachability through Cartify. A supported Spring Boot upgrade and regression run are required before treating the stack as production-ready. [Spring Boot support notice](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/)
+The Spring Boot 3.5 line reached the end of open-source support at 3.5.16. The project upgraded to Spring Boot 4.1.3, Spring Framework 7.0.11 and Jackson 3. The local Java 21 Maven build passed all 17 tests against PostgreSQL after the upgrade. OSV returned no advisory matches for all 95 mapped libraries in the locally packaged Spring Boot 4 application JAR. This package scan covers the JAR, and the container OS and hosting platform have separate dependencies. [Spring Boot 3.5 support notice](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/)
 
 ## Outstanding verification
 
 - The hosted admin journey passed with an authorized preview administrator. See the [test report](TEST_REPORT.md).
 - Run hosted Razorpay test checkout, capture and webhook verification with authorized test credentials. Provider-mocked service tests passed. A scheduled job expires unstarted online reservations after 30 minutes. Reservations that already have a provider order need payment reconciliation or admin cancellation. Full-order cancellation refunds and per-item refund reconciliation are separate workflows.
-- Customer profile editing and saved shipping addresses are implemented on the review branch. Verify them on the hosted preview before approval.
-- Confirm the supported dependency upgrade, finish the complete manual audit, and review the final draft before approving a merge. After that merge, repeat the public deployment checks.
+- The hosted customer walkthrough passed profile editing and saved shipping addresses, including reuse at checkout.
+- Finish the complete manual audit and review the final draft before approving a merge. After that merge, repeat the public deployment checks.

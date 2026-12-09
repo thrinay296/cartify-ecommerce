@@ -4,7 +4,7 @@ import com.cartify.entities.Account;
 import com.cartify.entities.Purchase;
 import com.cartify.exceptions.ApiException;
 import com.cartify.repositories.PurchaseRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;

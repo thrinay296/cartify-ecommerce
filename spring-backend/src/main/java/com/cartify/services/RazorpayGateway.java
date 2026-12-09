@@ -1,7 +1,7 @@
 package com.cartify.services;
 
 import com.cartify.exceptions.ApiException;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Map;

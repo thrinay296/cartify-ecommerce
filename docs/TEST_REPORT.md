@@ -2,6 +2,8 @@
 
 ## Java preview verification
 
+Preview commit `39fbdc0` passed [CI](https://github.com/thrinay296/cartify-ecommerce/actions/runs/48291089641) with 17 Maven tests, three importer tests and the Docker Compose checks. Render applied saved-address and reservation-index migrations to the existing database. The public browser walkthrough verified profile updates, adding and editing a saved shipping address, using it at checkout, and removing it afterward. The synthetic QA product used during the admin test was deactivated.
+
 The isolated Singapore Render preview was initially deployed from `338f1fd` and successfully redeployed from `565efbb`. All four catalog records retained their original creation timestamps across that redeploy. It uses the free Docker web service and its own managed PostgreSQL instance, with synthetic catalog data.
 
 | Check | Result |
