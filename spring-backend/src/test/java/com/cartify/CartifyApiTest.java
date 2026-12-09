@@ -164,6 +164,60 @@ class CartifyApiTest {
     }
 
     @Test
+    void customerCancellationChecksOwnershipAndRestocksOnce() throws Exception {
+        String admin = admin();
+        String buyer = customer();
+        String category = id(call("POST", "/api/categories", admin,
+                object("name", "cancel-" + UUID.randomUUID()), 201));
+        String product = product(admin, category, "Cancellation item", 1);
+        String order = id(call("POST", "/api/orders", buyer, checkout(product, 1, null), 201));
+        String cancel = "/api/orders/" + order + "/cancel";
+        call("PUT", cancel, customer(), null, 403);
+        assertEquals(0, stock(product));
+        for (int attempt = 0; attempt < 2; attempt++) {
+            var cancelled = call("PUT", cancel, buyer, null, 200);
+            assertEquals("cancelled", cancelled.path("status").asText());
+            assertEquals(2, cancelled.path("status_history").size());
+        }
+        assertEquals(1, stock(product));
+    }
+
+    @Test
+    void overlappingBasketsWithReversedItemOrderCannotOversell() throws Exception {
+        String admin = admin();
+        String category = id(call("POST", "/api/categories", admin,
+                object("name", "basket-" + UUID.randomUUID()), 201));
+        String scarce = product(admin, category, "Last unit", 1);
+        String shared = product(admin, category, "Shared item", 2);
+        var basket = new LinkedHashMap<>(checkout(scarce, 1, null));
+        var lines = List.of(object("product", scarce, "quantity", 1),
+                object("product", shared, "quantity", 1));
+        basket.put("items", lines);
+        var reversed = new LinkedHashMap<>(basket);
+        reversed.put("items", lines.reversed());
+        String first = customer();
+        String second = customer();
+        var start = new CountDownLatch(1);
+        try (var threads = Executors.newFixedThreadPool(2)) {
+            var one = threads.submit(() -> {
+                start.await();
+                return status("POST", "/api/orders", first, basket);
+            });
+            var two = threads.submit(() -> {
+                start.await();
+                return status("POST", "/api/orders", second, reversed);
+            });
+            start.countDown();
+            assertEquals(Set.of(201, 409), Set.copyOf(List.of(
+                    one.get(10, TimeUnit.SECONDS), two.get(10, TimeUnit.SECONDS))));
+        }
+        assertEquals(0, stock(scarce));
+        assertEquals(1, stock(shared));
+        assertEquals(1, call("GET", "/api/orders/mine", first, null, 200).size()
+                + call("GET", "/api/orders/mine", second, null, 200).size());
+    }
+
+    @Test
     void repeatedCheckoutKeyCreatesOnePurchaseAndReservesStockOnce() throws Exception {
         String admin = admin();
         String buyer = customer();
