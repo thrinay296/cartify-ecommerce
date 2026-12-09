@@ -3,12 +3,14 @@ services:
     name: cartify-spring-preview
     runtime: docker
     plan: free
-    branch: spring-boot-migration
+    region: singapore
     autoDeployTrigger: "off"
     healthCheckPath: /ready
     envVars:
-      - key: DATABASE_URL
-        sync: false
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: cartify-spring-preview-db
+          property: host
       - key: POSTGRES_USER
         fromDatabase:
           name: cartify-spring-preview-db
@@ -21,6 +23,7 @@ services:
         sync: false
 databases:
   - name: cartify-spring-preview-db
+    region: singapore
     databaseName: cartify
     user: cartify
     plan: free
