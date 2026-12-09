@@ -96,8 +96,22 @@ public class OrderService {
 
     @Transactional
     public Map<String, Object> transition(UUID id, Status input) {
+        return transition(lock(id), input, true);
+    }
+
+    @Transactional
+    public Map<String, Object> cancel(UUID id, UUID account) {
         Purchase purchase = lock(id);
-        if (purchase.status.equals(input.status())) return Views.order(purchase, true);
+        if (!purchase.account.id.equals(account)) throw ApiException.forbidden();
+        if (!"cod".equals(purchase.paymentMethod)
+                || !Set.of("pending", "cancelled").contains(purchase.status)) {
+            throw ApiException.conflict("Only pending cash-on-delivery orders can be cancelled here");
+        }
+        return transition(purchase, new Status("cancelled", "Cancelled by customer"), false);
+    }
+
+    private Map<String, Object> transition(Purchase purchase, Status input, boolean admin) {
+        if (purchase.status.equals(input.status())) return Views.order(purchase, admin);
         if (!NEXT.get(purchase.status).contains(input.status())) throw ApiException.conflict("Invalid order status transition");
         if (!"cancelled".equals(input.status()) && !"cod".equals(purchase.paymentMethod)
                 && !"paid".equals(purchase.paymentStatus)) {
@@ -115,7 +129,7 @@ public class OrderService {
         purchase.status = input.status();
         addHistory(purchase, text(input.note()));
         purchases.flush();
-        return Views.order(purchase, true);
+        return Views.order(purchase, admin);
     }
 
     Purchase lock(UUID id) { return purchases.lock(id).orElseThrow(() -> ApiException.missing("Order")); }
