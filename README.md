@@ -1,6 +1,6 @@
 # Cartify | Java e-commerce storefront
 
-Cartify lets customers browse products, manage a cart, place cash-on-delivery orders, and follow their orders through delivery or cancellation. Admins manage products, stock, fulfillment, and returns from the same application.
+Cartify lets customers browse products, manage a cart and saved shipping addresses, place cash-on-delivery orders, and follow their orders through delivery or cancellation. Admins manage products, stock, fulfillment, and returns from the same application.
 
 [Live Java preview](https://cartify-spring-preview.onrender.com/) · [API documentation](https://cartify-spring-preview.onrender.com/swagger-ui/index.html) · [Database readiness](https://cartify-spring-preview.onrender.com/ready) · [Verified CI run](https://github.com/thrinay296/cartify-ecommerce/actions/runs/48280260033)
 

@@ -56,6 +56,12 @@ async function apiFetch(path, { method = 'GET', body, auth = false, headers = {}
   }
 
   if (!response.ok) {
+    if (auth && response.status === 401
+        && finalHeaders.Authorization === `Bearer ${localStorage.getItem('cartify_spring_token')}`) {
+      localStorage.removeItem('cartify_spring_token');
+      localStorage.removeItem('cartify_spring_user');
+      window.location.assign(window.location.pathname.startsWith('/admin/') ? '/admin/login.html' : '/login.html');
+    }
     const message = (data && data.message) ? data.message : `Request failed (${response.status})`;
     throw new Error(message);
   }

@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.testcontainers.containers.PostgreSQLContainer;
 import java.security.SecureRandom;
+import com.cartify.services.ReservationExpiry;
 import java.util.*;
 import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,6 +31,7 @@ class CartifyApiTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate db;
+    @Autowired ReservationExpiry expiry;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry properties) {
@@ -50,6 +52,30 @@ class CartifyApiTest {
         properties.add("cartify.jwt-secret", () -> Base64.getEncoder().encodeToString(secret));
         properties.add("cartify.admin-email", () -> ADMIN_EMAIL);
         properties.add("cartify.admin-password", () -> PASSWORD);
+    }
+
+    @Test
+    void unstartedOnlineReservationsExpireOnceAndProviderOrdersAreKept() throws Exception {
+        String admin = admin();
+        String buyer = customer();
+        String category = id(call("POST", "/api/categories", admin,
+                object("name", "expiry-" + UUID.randomUUID()), 201));
+        String item = product(admin, category, "Reservation stock", 3);
+        String unstarted = id(call("POST", "/api/orders", buyer, checkout(item, 1, null), 201));
+        String started = id(call("POST", "/api/orders", buyer, checkout(item, 1, null), 201));
+        for (String order : List.of(unstarted, started)) {
+            db.update("update purchases set payment_method = 'card', created_at = now() - interval '1 hour' where id = ?",
+                    UUID.fromString(order));
+        }
+        db.update("update purchases set gateway_order_id = ? where id = ?", "order_" + started.replace("-", ""),
+                UUID.fromString(started));
+        expiry.expireUnstartedPayments();
+        expiry.expireUnstartedPayments();
+        var cancelled = call("GET", "/api/orders/" + unstarted, buyer, null, 200);
+        assertEquals("cancelled", cancelled.path("status").asText());
+        assertEquals(2, cancelled.path("status_history").size());
+        assertEquals("pending", call("GET", "/api/orders/" + started, buyer, null, 200).path("status").asText());
+        assertEquals(2, stock(item));
     }
 
     @Test

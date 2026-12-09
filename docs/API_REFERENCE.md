@@ -10,6 +10,11 @@ Object and array responses retain the browser's expected keys, including UUIDs u
 | POST /auth/register | Public | `{name,email,password}` | 201 `{_id,name,email,role,token}` |
 | POST /auth/login | Public | `{email,password}` | Same as register |
 | GET /auth/me | Signed in | — | `{_id,name,email,role}` |
+| PUT /auth/me | Signed in | `{name}` | Updated profile |
+| GET /addresses | Signed in | — | Own saved addresses as `[{id,address}]` |
+| POST /addresses | Signed in | Shipping address fields | 201 `{id,address}` |
+| PUT /addresses/{id} | Owner | Shipping address fields | Updated `{id,address}` |
+| DELETE /addresses/{id} | Owner | — | 204 |
 | GET /categories | Public | — | Category array |
 | POST /categories | Admin | `{name,description?,image?}` | 201 category |
 | PUT /categories/{id} | Admin | Same category fields | Category |

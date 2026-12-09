@@ -8,6 +8,7 @@ import com.cartify.repositories.PurchaseRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.*;
 import static com.cartify.utils.Values.text;
 
@@ -106,6 +107,17 @@ public class OrderService {
             throw ApiException.conflict("Only pending cash-on-delivery orders can be cancelled here");
         }
         return transition(purchase, new Status("cancelled", "Cancelled by customer"), false);
+    }
+
+    @Transactional
+    public void expireUnstartedPayment(UUID id, Instant cutoff) {
+        purchases.lock(id).ifPresent(purchase -> {
+            if ("pending".equals(purchase.status) && !"cod".equals(purchase.paymentMethod)
+                    && "pending".equals(purchase.paymentStatus) && purchase.gatewayOrderId == null
+                    && purchase.createdAt.isBefore(cutoff)) {
+                transition(purchase, new Status("cancelled", "Payment was not started before the reservation expired"), false);
+            }
+        });
     }
 
     private Map<String, Object> transition(Purchase purchase, Status input, boolean admin) {
