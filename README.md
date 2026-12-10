@@ -50,7 +50,7 @@ The original Express and MongoDB implementation is preserved on the [MERN backup
 Install Docker Desktop with Linux containers enabled. In PowerShell, clone the migration branch and open the project:
 
 ```powershell
-git clone --branch cartify-java-portfolio https://github.com/thrinay296/cartify-ecommerce.git
+git clone https://github.com/thrinay296/cartify-ecommerce.git
 cd cartify-ecommerce
 Copy-Item .env.example .env
 # Generate separate values and paste them into .env using a local editor.
