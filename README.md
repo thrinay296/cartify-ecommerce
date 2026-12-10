@@ -1,140 +1,114 @@
-# Cartify
+# Cartify | Java e-commerce storefront
 
-A full-stack e-commerce app built with a deliberately plain frontend (no React, no build step) and a Node.js/Express + MongoDB backend.
+Cartify lets customers browse products, manage a cart and saved shipping addresses, place cash-on-delivery orders, and follow their orders through delivery or cancellation. Admins manage products, stock, fulfillment, and returns from the same application.
 
-**Live demo:** [cartify-demo.netlify.app](https://cartify-demo.netlify.app)
+[Live Java preview](https://cartify-spring-preview.onrender.com/) · [API documentation](https://cartify-spring-preview.onrender.com/swagger-ui/index.html) · [Database readiness](https://cartify-spring-preview.onrender.com/ready) · [Verified CI run](https://github.com/thrinay296/cartify-ecommerce/actions/runs/48292688610)
 
-## Why I Built This
+## Screenshots
 
-I wanted to build a full e-commerce app without leaning on a frontend framework, 
-mainly to prove to myself I understood what React abstracts away — routing, 
-state, and DOM updates, all done by hand across multiple HTML pages. The 
-backend uses a Mongo document structure instead of relational tables on 
-purpose too: order items, status history, and payment info are all embedded 
-directly in each order document, so fetching a full order is a single query 
-instead of several joins.
+![Cartify preview homepage](docs/screenshots/cartify-homepage.jpg)
 
-Biggest challenge was getting CORS right between two genuinely separate 
-servers — the frontend and backend don't share an origin even in production, 
-since one's on Netlify and the other's on Render. Took some real debugging 
-to get the allowed-origins list correct across localhost and both deployed URLs.
+[Catalog search](docs/screenshots/cartify-catalog-search.jpg) · [Shopping cart](docs/screenshots/cartify-cart.jpg) · [Admin dashboard with local synthetic data](docs/screenshots/cartify-admin-dashboard.jpg)
 
-## Tech Stack
+## Stack
 
-- **Frontend:** HTML, CSS, vanilla JavaScript (multi-page, no framework, no build tooling)
-- **Backend:** Node.js, Express
-- **Database:** MongoDB (Atlas)
-- **Auth:** JWT + bcryptjs
+- Java 21, Spring Boot 4.1.3, Spring MVC, Spring Security and JWT
+- Spring Data JPA, Hibernate, PostgreSQL and Flyway
+- HTML, CSS and vanilla JavaScript served by Spring Boot
+- JUnit, Mockito, Spring MockMvc, Testcontainers, Maven, Docker Compose and GitHub Actions
 
-## Features
+## Architecture
 
-- Product catalog with category filters, search, and sorting
-- Product detail pages with star ratings and customer reviews
-- Cart persisted in `localStorage` (survives reloads, no login required to browse/add to cart)
-- Full checkout flow with shipping address, coupon codes, and order placement
-- Order history with return requests
-- Admin dashboard: manage products & categories, view/update order status, approve/reject returns
-
-## Project Structure
-
-```
-cartify/
-├── backend/          Express REST API
-│   ├── models/        Mongoose schemas
-│   ├── routes/        Route definitions
-│   ├── controllers/   Business logic
-│   ├── middleware/    JWT auth + admin role check
-│   └── server.js
-└── frontend/          Static HTML/CSS/JS (no build step)
-    ├── admin/          Admin pages
-    └── assets/
-        ├── css/
-        └── js/
+```mermaid
+flowchart LR
+    Browser["Storefront and admin pages"] -->|"HTTPS / JSON"| Spring["Spring Boot"]
+    Spring --> Security["Spring Security and JWT"]
+    Security --> MVC["REST controllers"]
+    MVC --> Services["Transactional services"]
+    Services --> Repositories["JPA repositories"]
+    Repositories --> Postgres[("PostgreSQL")]
+    Flyway["Flyway migrations"] --> Postgres
 ```
 
-## Running Locally
+Spring serves the storefront and API from the same origin. Checkout calculates totals on the server and locks product rows in a consistent order before checking and decrementing stock. If checkout cannot complete, PostgreSQL rolls the transaction back. Cancellation locks the order and restores stock in the same transaction. Repeated cancellations return the existing result.
 
-You need two things running at once, in two terminals.
+See the [architecture](docs/ARCHITECTURE.md), [database schema](docs/DATABASE.md), [API reference](docs/API_REFERENCE.md), [request flows](docs/PROJECT_FLOW.md), and [payment flow](docs/PAYMENT_FLOW.md).
 
-### 1. Backend
+The original Express and MongoDB implementation is preserved on the [MERN backup branch](https://github.com/thrinay296/cartify-ecommerce/tree/backup/mern-before-java-migration).
 
-```bash
-cd backend
-npm install
-cp .env.example .env
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `spring-backend/` | Java application, Flyway SQL, Maven build and tests |
+| `frontend/` | Customer storefront and admin pages |
+| `migration/` | Offline importer for authorized MongoDB exports |
+| `docs/` | Architecture, API, database, and deployment documentation |
+
+## Run on Windows with Docker Desktop
+
+Install Docker Desktop with Linux containers enabled. In PowerShell, clone the migration branch and open the project:
+
+```powershell
+git clone --branch cartify-java-portfolio https://github.com/thrinay296/cartify-ecommerce.git
+cd cartify-ecommerce
+Copy-Item .env.example .env
+# Generate separate values and paste them into .env using a local editor.
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+notepad .env
+docker compose up --build -d
+docker compose logs -f app
 ```
 
-Edit `.env`:
-```
-MONGODB_URI=your_mongodb_atlas_connection_string
-JWT_SECRET=any_long_random_string
-PORT=5000
-FRONTEND_URL=http://localhost:5500
-```
+Use PowerShell 7 for the commands above. For Windows PowerShell 5.1, generate each value with `$bytes = New-Object byte[] 32; $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes); [Convert]::ToBase64String($bytes); $rng.Dispose()`.
 
-Then:
-```bash
-npm run dev
-```
+Use one generated value for `POSTGRES_PASSWORD` and the other for `CARTIFY_JWT_SECRET`. Set an admin email and a unique password of at least 12 characters for first startup. Keep `.env` local and use a secure secret store when deploying. At startup, Spring runs Flyway migrations against PostgreSQL and Spring bootstraps the admin if configured. After the account is created, the two bootstrap variables can be cleared for subsequent starts.
 
-The API runs at `http://localhost:5000`.
+- Storefront at [localhost:8080](http://localhost:8080/)
+- Admin login at [localhost:8080/admin/login.html](http://localhost:8080/admin/login.html)
+- Swagger UI at [localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+- API health at [localhost:8080/api/health](http://localhost:8080/api/health)
 
-### 2. Frontend
+Local Compose starts with an empty catalog. The isolated Render preview seeds four synthetic products. Sign in as admin, create a category, then add a product with stock. Register a separate customer account to exercise checkout and returns. Stop the services with `docker compose down`. The named database volume persists between starts.
 
-In a separate terminal:
-```bash
-cd frontend
-npx serve . -l 5500
-```
-(or use VS Code's "Live Server" extension pointed at the `frontend` folder — just make sure it runs on port 5500, since that's what the backend's CORS is set to allow. If you use a different port, update `FRONTEND_URL` in `backend/.env` to match.)
+## Run directly with Java and PostgreSQL
 
-Open `http://localhost:5500/index.html` in your browser.
+Install JDK 21, Maven, and PostgreSQL. Create a database named `cartify` owned by a dedicated PostgreSQL login, or use the URL for another database owned by that login. Assign the environment variables below in your terminal and start the application. The app requires permission to create its first schema and run later Flyway migrations.
 
-## Creating an Admin Account
-
-There's no admin signup form on purpose. Register a normal account through the site, then manually flip its role in MongoDB:
-
-```js
-// In MongoDB Atlas's "Browse Collections" or via mongosh:
-db.users.updateOne(
-  { email: "you@example.com" },
-  { $set: { role: "admin" } }
-)
+```powershell
+$env:DATABASE_URL = 'jdbc:postgresql://localhost:5432/cartify'
+$env:POSTGRES_USER = 'cartify'
+# Set POSTGRES_PASSWORD and CARTIFY_JWT_SECRET in this shell from your local secret store.
+# Optionally set CARTIFY_ADMIN_EMAIL and CARTIFY_ADMIN_PASSWORD for first startup.
+mvn -f spring-backend/pom.xml spring-boot:run
 ```
 
-Then log in at `/admin/login.html` with that account.
+To build and test, run `mvn -f spring-backend/pom.xml clean verify`. The integration suite uses Docker via Testcontainers. For a dedicated, disposable PostgreSQL database, set `CARTIFY_TEST_JDBC_URL`, `CARTIFY_TEST_DB_USER`, and `CARTIFY_TEST_DB_PASSWORD` to use it instead. To run the packaged application, use `java -jar spring-backend/target/cartify-1.0.0-SNAPSHOT.jar` with the same runtime variables.
 
-## Deployment
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | JDBC URL, defaults to `jdbc:postgresql://localhost:5432/cartify` |
+| `POSTGRES_USER` | PostgreSQL login, defaults to `cartify` |
+| `POSTGRES_PASSWORD` | Required PostgreSQL password |
+| `CARTIFY_JWT_SECRET` | Required Base64-encoded secret containing at least 32 random bytes |
+| `CARTIFY_ADMIN_EMAIL` and `CARTIFY_ADMIN_PASSWORD` | Optional first-start admin credentials, supplied together |
+| `PORT` | Application HTTP port when running directly, defaults to `8080` |
 
-- **Frontend:** GitHub Pages or Netlify (static hosting)
-- **Backend:** Render (free tier — note: it spins down after ~15 min idle, so the first request after a while may take 30-60 seconds to wake up)
-- **Database:** MongoDB Atlas free tier
+PostgreSQL starts with a new schema. Use the [offline migration guide](docs/DATA_MIGRATION.md) to test an authorized export against a preview database. COD is available by default. Optional Razorpay test checkout needs `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` together. See [payment flow](docs/PAYMENT_FLOW.md) for currency, capture, refunds and webhooks.
 
-Before deploying, update:
-1. `frontend/assets/js/api.js` → set `DEPLOYED_API_URL` to your live Render URL
-2. `backend/server.js` (or `.env`'s `FRONTEND_URL`) → set it to your deployed frontend URL, so CORS allows it
-3. Set `MONGODB_URI` and `JWT_SECRET` as environment variables in Render's dashboard (don't commit `.env`)
+Open [readiness](http://localhost:8080/ready) to confirm the database connection. See the [Docker guide](docs/DOCKER_GUIDE.md), [security guide](docs/SECURITY_GUIDE.md), [CI guide](docs/CI_CD_GUIDE.md), [deployment guide](docs/DEPLOYMENT_GUIDE.md), and [project status](docs/PROJECT_STATUS.md).
 
-## API Overview
+See [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API reference](docs/API_REFERENCE.md), [project flows](docs/PROJECT_FLOW.md), and [test report](docs/TEST_REPORT.md).
 
-| Method | Endpoint | Auth |
-|---|---|---|
-| POST | `/api/auth/register` | — |
-| POST | `/api/auth/login` | — |
-| GET | `/api/products` | — |
-| GET | `/api/products/:id` | — |
-| POST/PUT/DELETE | `/api/products` | Admin |
-| GET | `/api/categories` | — |
-| POST/PUT/DELETE | `/api/categories` | Admin |
-| POST | `/api/orders` | User |
-| GET | `/api/orders/mine` | User |
-| GET | `/api/orders` | Admin |
-| PUT | `/api/orders/:id/status` | Admin |
-| POST | `/api/coupons/validate` | User |
-| POST | `/api/returns` | User |
-| GET/PUT | `/api/returns` | Admin |
-| GET/POST/DELETE | `/api/reviews` | Mixed |
+## Verification and limitations
+
+- Maven clean verify passed with 17 tests, including nine PostgreSQL-backed API tests.
+- GitHub Actions verified the Maven build, importer, Docker image, Compose readiness and PostgreSQL volume persistence.
+- The public Render preview passed browser checks for registration, catalog search, product details, cart, COD checkout, order history and customer cancellation.
+- Razorpay service tests use a mocked provider. Hosted test checkout and webhook delivery require authorized test credentials.
+- Render's free preview can take time to wake, and its free PostgreSQL database expires 30 days after creation. See [Render’s free-tier limits](https://render.com/docs/free).
 
 ## License
 
-MIT — free to use for learning or as a portfolio piece.
+MIT.

@@ -31,13 +31,13 @@ async function loadProduct() {
 
     container.innerHTML = `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;">
-        <img src="${img}" style="border-radius:12px;width:100%;aspect-ratio:1/1;object-fit:cover;background:#eee;">
+        <img src="${imageSrc(img, "https://placehold.co/300x300")}" style="border-radius:12px;width:100%;aspect-ratio:1/1;object-fit:cover;background:#eee;">
         <div>
-          <div class="product-card-cat">${product.category ? product.category.name : ''}</div>
-          <h1 style="margin:8px 0;">${product.name}</h1>
+          <div class="product-card-cat">${escapeHtml(product.category ? product.category.name : '')}</div>
+          <h1 style="margin:8px 0;">${escapeHtml(product.name)}</h1>
           <div style="color:var(--accent);margin-bottom:10px;">${starString(product.rating)} <span style="color:var(--text-muted);font-size:0.85rem;">(${product.numReviews} reviews)</span></div>
           <div style="margin-bottom:16px;">${priceHtml}</div>
-          <p style="color:var(--text-muted);margin-bottom:20px;">${product.description || 'No description provided.'}</p>
+          <p style="color:var(--text-muted);margin-bottom:20px;">${escapeHtml(product.description || 'No description provided.')}</p>
           <p class="stock-tag ${product.stock <= 5 ? 'low' : ''}" style="margin-bottom:16px;">
             ${product.stock === 0 ? 'Out of stock' : `${product.stock} in stock`}
           </p>
@@ -96,12 +96,12 @@ async function loadProduct() {
         document.getElementById('review-comment').value = '';
         loadReviews(productId);
       } catch (err) {
-        alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+        alertBox.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
       }
     });
 
   } catch (err) {
-    container.innerHTML = `<p class="empty-state">Could not load product: ${err.message}</p>`;
+    container.innerHTML = `<p class="empty-state">Could not load product: ${escapeHtml(err.message)}</p>`;
   }
 }
 
@@ -116,10 +116,10 @@ async function loadReviews(productId) {
     list.innerHTML = reviews.map(r => `
       <div class="panel" style="margin-bottom:12px;">
         <div class="flex-between">
-          <strong>${r.userName}</strong>
+          <strong>${escapeHtml(r.userName)}</strong>
           <span style="color:var(--accent);">${starString(r.rating)}</span>
         </div>
-        <p style="color:var(--text-muted);margin-top:6px;font-size:0.88rem;">${r.comment || ''}</p>
+        <p style="color:var(--text-muted);margin-top:6px;font-size:0.88rem;">${escapeHtml(r.comment || '')}</p>
       </div>
     `).join('');
   } catch (err) {

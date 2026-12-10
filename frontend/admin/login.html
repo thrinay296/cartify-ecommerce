@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
       saveSession(data);
       window.location.href = '/admin/dashboard.html';
     } catch (err) {
-      alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+      alertBox.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
     }
   });
 });

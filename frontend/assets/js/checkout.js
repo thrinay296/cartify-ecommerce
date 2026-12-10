@@ -3,6 +3,8 @@
  * from localStorage cart, applies coupon, places the order via the API.
  */
 
+let checkoutKey;
+let checkoutFingerprint;
 let appliedDiscount = 0;
 let appliedCouponCode = null;
 
@@ -12,7 +14,7 @@ function renderSummary() {
 
   list.innerHTML = items.map(i => `
     <div class="order-item-row">
-      <span>${i.name} × ${i.quantity}</span>
+      <span>${escapeHtml(i.name)} × ${i.quantity}</span>
       <span>$${(i.price * i.quantity).toFixed(2)}</span>
     </div>
   `).join('');
@@ -30,6 +32,7 @@ function renderSummary() {
 document.addEventListener('DOMContentLoaded', () => {
   requireAuth();
   renderAuthHeader();
+  loadSavedAddresses();
   updateCartBadge();
 
   if (getCartItems().length === 0) {
@@ -39,6 +42,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   renderSummary();
+  apiFetch('/payments/options').then(({ online }) => {
+    if (!online) return;
+    document.querySelectorAll('#paymentMethod option:not([value="cod"])').forEach(option => { option.disabled = false; });
+  }).catch(() => { /* COD stays available when configuration is unreachable. */ });
 
   document.getElementById('apply-coupon-btn').addEventListener('click', async () => {
     const code = document.getElementById('couponCode').value.trim();
@@ -49,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const result = await apiFetch('/coupons/validate', {
         method: 'POST',
         auth: true,
-        body: { code, orderTotal: getCartSubtotal() }
+        body: { code, orderTotal: Number(getCartSubtotal().toFixed(2)) }
       });
       appliedDiscount = result.discountAmount;
       appliedCouponCode = result.code;
@@ -58,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       appliedDiscount = 0;
       appliedCouponCode = null;
-      msg.innerHTML = `<span style="color:var(--danger);">${err.message}</span>`;
+      msg.innerHTML = `<span style="color:var(--danger);">${escapeHtml(err.message)}</span>`;
       renderSummary();
     }
   });
@@ -94,22 +101,47 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.textContent = 'Placing order...';
 
     try {
+      const body = { items, shippingAddress, paymentMethod: document.getElementById('paymentMethod').value,
+        couponCode: appliedCouponCode };
+      const fingerprint = JSON.stringify(body);
+      if (checkoutFingerprint !== fingerprint) {
+        checkoutKey = crypto.randomUUID();
+        checkoutFingerprint = fingerprint;
+      }
       const order = await apiFetch('/orders', {
         method: 'POST',
         auth: true,
-        body: {
-          items,
-          shippingAddress,
-          paymentMethod: document.getElementById('paymentMethod').value,
-          couponCode: appliedCouponCode
-        }
+        headers: { 'Idempotency-Key': checkoutKey },
+        body
       });
       clearCartLocal();
       window.location.href = `/orders.html?placed=${order._id}`;
     } catch (err) {
-      alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+      alertBox.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
       btn.disabled = false;
       btn.textContent = 'Place Order';
     }
   });
 });
+
+async function loadSavedAddresses() {
+  if (!isLoggedIn()) return;
+  const select = document.getElementById('saved-address');
+  try {
+    const entries = await apiFetch('/addresses', { auth: true });
+    if (!entries.length) return;
+    for (const { id, address } of entries) {
+      select.add(new Option(`${address.fullName} · ${address.line1}, ${address.city}`, id));
+    }
+    select.addEventListener('change', () => {
+      const entry = entries.find(item => item.id === select.value);
+      if (!entry) return;
+      for (const [field, value] of Object.entries(entry.address)) {
+        document.getElementById(field).value = value ?? '';
+      }
+    });
+    document.getElementById('saved-address-group').hidden = false;
+  } catch {
+    // Checkout with a manually entered address remains available.
+  }
+}

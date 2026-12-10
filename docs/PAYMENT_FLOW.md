@@ -1,0 +1,15 @@
+# Razorpay test payment flow
+
+Cash on Delivery remains the default. To enable the online flow in a sandbox, supply all three values `RAZORPAY_KEY_ID` (must start with `rzp_test_`), `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`. Enable test auto-capture. Register the HTTPS endpoint `/api/payments/webhook` for payment authorized, captured and failed, and refund processed and failed events. The app preserves the existing USD pricing and passes USD to Razorpay. The test account needs that currency and an eligible test payment method. UPI availability for USD depends on provider eligibility. Use the Razorpay checkout methods shown for the test order.
+
+1. The browser posts checkout details to `/api/orders`. `OrderService` applies server prices and stock, stores the order, and accepts an optional UUID `Idempotency-Key` scoped to the account. Use one key for one attempt; a replay returns the original order.
+2. On the order page, `payments.js` calls `POST /api/payments/{id}/start`. `PaymentService` checks ownership, uses decimal totals in integer minor units, and stores one Razorpay order reference under a row lock. Opening the modal again reuses that reference.
+3. The browser submits the payment ID and Razorpay signature to `POST /api/payments/{id}/confirm`. The server uses its stored provider order ID for SHA-256 HMAC, fetches the payment from Razorpay, and validates order, amount and currency before permitting fulfillment.
+4. The webhook checks SHA-256 HMAC on the raw request body with a distinct secret. It stores the provider event ID using a primary key. Event insertion and purchase changes commit together. Failed events cannot overwrite a captured payment.
+5. A modal dismissal leaves payment pending so the customer can retry. Pending payments retain their stock reservation until an admin cancels the order. A provider failure is recorded as failed until a successful retry. An unpaid administrator cancellation restores stock and marks payment cancelled. A late capture is recorded against the cancelled order for refund and does not reactivate it.
+6. Admins can request a full test refund for a cancelled order with a captured gateway reference. The refund request uses the Cartify UUID as the idempotency key and the server-calculated full amount. Pending and completed refunds return their stored state on repeat. A per-item online return can be approved, but automated partial refunds and provider reconciliation for those returns remain pending.
+
+`V2__payments.sql` adds purchase payment state and the event table. `RazorpayGateway` isolates provider HTTP calls and uses bounded timeouts. `PaymentServiceTest` runs with a mocked provider; Razorpay-hosted Checkout and delivery require authorized test credentials.
+
+
+Official references [Checkout integration](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps) · [Webhook verification](https://razorpay.com/docs/webhooks/validate-test) · [Refund API](https://razorpay.com/docs/api/refunds/create-normal).

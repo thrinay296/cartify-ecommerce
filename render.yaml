@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: cartify-spring-preview
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /ready
+    envVars:
+      - key: CARTIFY_DEMO_CATALOG
+        value: "true"
+      - key: RENDER_POSTGRES_URL
+        fromDatabase:
+          name: cartify-spring-preview-db
+          property: connectionString
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: cartify-spring-preview-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: cartify-spring-preview-db
+          property: password
+      - key: CARTIFY_JWT_SECRET
+        generateValue: true
+databases:
+  - name: cartify-spring-preview-db
+    region: singapore
+    databaseName: cartify
+    user: cartify
+    plan: free
+    ipAllowList: []

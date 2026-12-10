@@ -26,6 +26,10 @@
     <form id="checkout-form">
       <div class="panel">
         <h3 style="margin-bottom:14px;">Shipping Address</h3>
+        <div class="form-group" id="saved-address-group" hidden>
+          <label for="saved-address">Use a saved address</label>
+          <select id="saved-address"><option value="">Enter an address</option></select>
+        </div>
         <div class="form-group">
           <label>Full Name</label>
           <input type="text" id="fullName" required>
@@ -57,8 +61,8 @@
         <div class="form-group">
           <select id="paymentMethod">
             <option value="cod">Cash on Delivery</option>
-            <option value="card">Credit / Debit Card</option>
-            <option value="upi">UPI</option>
+            <option value="card" disabled>Credit / Debit Card (test mode)</option>
+            <option value="upi" disabled>UPI (test mode)</option>
           </select>
         </div>
       </div>

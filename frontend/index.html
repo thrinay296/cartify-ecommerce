@@ -27,7 +27,7 @@
 <section class="page-hero">
   <div class="container">
     <h1>Everything you need, one cart away.</h1>
-    <p>Browse our catalog — plain HTML, CSS & JS frontend, Express + MongoDB backend.</p>
+    <p>Browse workspace accessories and travel essentials.</p>
   </div>
 </section>
 
@@ -59,13 +59,18 @@
       <div class="product-grid" id="product-grid">
         <p class="loading">Loading products...</p>
       </div>
+    <nav id="catalog-pages" aria-label="Catalog pages" hidden>
+      <button type="button" class="btn btn-outline btn-sm" id="previous-page">Previous</button>
+      <span id="catalog-page-label" aria-live="polite"></span>
+      <button type="button" class="btn btn-outline btn-sm" id="next-page">Next</button>
+    </nav>
     </section>
   </div>
 </main>
 
 <footer class="site-footer">
   <div class="container">
-    &copy; 2026 Cartify. Built with plain HTML/CSS/JS + Express + MongoDB.
+    &copy; 2026 Cartify. Built with Java, Spring Boot and PostgreSQL.
   </div>
 </footer>
 

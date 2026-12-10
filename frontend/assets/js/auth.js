@@ -3,8 +3,8 @@
  * Included on every page AFTER api.js.
  */
 
-const TOKEN_KEY = 'cartify_token';
-const USER_KEY = 'cartify_user';
+const TOKEN_KEY = 'cartify_spring_token';
+const USER_KEY = 'cartify_spring_user';
 
 function saveSession(data) {
   // data = { _id, name, email, role, token }
@@ -60,7 +60,8 @@ function renderAuthHeader() {
   const user = getUser();
   if (user) {
     authArea.innerHTML = `
-      <span class="nav-user">Hi, ${user.name.split(' ')[0]}</span>
+      <span class="nav-user">Hi, ${escapeHtml(user.name.split(' ')[0])}</span>
+      <a href="/account.html" class="nav-link">Account</a>
       <a href="/orders.html" class="nav-link">My Orders</a>
       <button id="logout-btn" class="nav-link nav-link-btn">Logout</button>
     `;

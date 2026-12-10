@@ -1,0 +1,5 @@
+/.env
+/spring-backend/target/
+*.log
+
+__pycache__/

@@ -1,0 +1,6 @@
+.git
+.env
+backend
+docs
+spring-backend/target
+*.png
