@@ -70,8 +70,9 @@ public class CatalogService {
 
     public Map<String, Object> product(UUID id) { return Views.product(activeProduct(id)); }
 
-    public List<Map<String, Object>> categories() {
-        return categories.findAllByOrderByNameAsc().stream().map(Views::category).toList();
+    public List<Map<String, Object>> categories(boolean withActiveProducts) {
+        var entries = withActiveProducts ? categories.findWithActiveProducts() : categories.findAllByOrderByNameAsc();
+        return entries.stream().map(Views::category).toList();
     }
 
     @Transactional

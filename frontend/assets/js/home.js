@@ -41,7 +41,7 @@ function renderProductCard(product) {
 
 async function loadCategories() {
   try {
-    const categories = await apiFetch('/categories');
+    const categories = await apiFetch('/categories?withActiveProducts=true');
     const list = document.getElementById('category-list');
     categories.forEach(cat => {
       const label = document.createElement('label');

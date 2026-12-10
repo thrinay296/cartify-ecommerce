@@ -72,7 +72,9 @@ public class CatalogController {
     public List<Map<String, Object>> stockLog(@PathVariable UUID id) { return service.stockLog(id); }
 
     @GetMapping("/categories")
-    public List<Map<String, Object>> categories() { return service.categories(); }
+    public List<Map<String, Object>> categories(@RequestParam(defaultValue = "false") boolean withActiveProducts) {
+        return service.categories(withActiveProducts);
+    }
 
     @PostMapping("/categories")
     @PreAuthorize("hasRole('ADMIN')")

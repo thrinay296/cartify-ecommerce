@@ -162,7 +162,11 @@ button { cursor: pointer; font: inherit; }
   cursor: pointer;
   color: var(--text-muted);
 }
-.filter-box select, .filter-box input {
+.filter-box input[type="radio"] {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.filter-box select, .filter-box input:not([type="radio"]) {
   width: 100%;
   padding: 7px 8px;
   border: 1px solid var(--border);

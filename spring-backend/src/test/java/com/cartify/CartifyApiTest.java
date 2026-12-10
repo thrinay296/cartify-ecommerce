@@ -133,7 +133,10 @@ class CartifyApiTest {
 
         String label = "catalog-" + UUID.randomUUID();
         String category = id(call("POST", "/api/categories", admin, object("name", label), 201));
+        String storefrontCategories = "/api/categories?withActiveProducts=true";
+        assertFalse(call("GET", storefrontCategories, null, null, 200).toString().contains(category));
         String product = product(admin, category, label + " item", 2);
+        assertTrue(call("GET", storefrontCategories, null, null, 200).toString().contains(category));
         assertEquals(1, call("GET", "/api/products?category=" + category + "&search=" + label
                 + "&minPrice=10&maxPrice=11&sort=price_desc&limit=1", null, null, 200).path("total").asInt());
         call("POST", "/api/reviews", buyer, object("product", product, "rating", 5, "comment", "Good"), 201);
@@ -176,6 +179,8 @@ class CartifyApiTest {
         assertEquals(2, stock(product));
         assertEquals(3, call("GET", "/api/products/" + product + "/stock-log", admin, null, 200).size());
         call("DELETE", "/api/products/" + product, admin, null, 200);
+        assertFalse(call("GET", storefrontCategories, null, null, 200).toString().contains(category));
+        assertTrue(call("GET", "/api/categories", admin, null, 200).toString().contains(category));
         call("GET", "/api/products/" + product, null, null, 404);
         call("GET", "/api/orders/" + order, buyer, null, 200);
     }
